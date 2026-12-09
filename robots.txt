@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+Sitemap: https://anness-dz.github.io/bio-bac-dz/sitemap.xml
+
