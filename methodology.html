@@ -464,7 +464,11 @@
     }
 
 
-    </style>
+    
+.ad-space.ad-persistent { margin: 12px 0 16px; padding: 10px 12px; min-height: 84px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; }
+.ad-space.ad-persistent > div { width: 100%; max-width: 100%; }
+@media (max-width: 639px) { .ad-space.ad-persistent { margin: 10px 12px 14px; padding: 8px; min-height: 72px; border-radius: 12px; } }
+</style>
 <script>
 /* الوضع الليلي/النهاري مشترك بين كل صفحات الموقع ويُحفظ في المتصفح حتى تغيّره أنت.
    يُخزَّن في localStorage + cookie + window.name (لتعمل المتابعة حتى عند فتح الملفات مباشرة) مع ختم زمني، ويؤخذ الأحدث. */
@@ -535,7 +539,12 @@
             </div>
         </header>
 
-        <div class="layout">
+        
+        <div class="ad-space ad-persistent" aria-label="إعلان">
+            <script async="async" data-cfasync="false" src="https://bauval.org/21/3080be80ad70ed7486cc177d534e59a2/invoke.js"></script>
+        <div id="container-3080be80ad70ed7486cc177d534e59a2"></div>
+        </div>
+<div class="layout">
             <aside class="toc" aria-label="فهرس الشرائح">
                 <div class="toc-title">فهرس الشرائح</div>
                 <ol><li><a href="#m1" data-s="m1"><span class="t-ico">📖</span><span class="t-txt">النص العلمي</span><i class="ck" aria-hidden="true"></i></a></li><li><a href="#m2" data-s="m2"><span class="t-ico">📈</span><span class="t-txt">المنحنيات والأعمدة</span><i class="ck" aria-hidden="true"></i></a></li><li><a href="#m3" data-s="m3"><span class="t-ico">📊</span><span class="t-txt">الجداول</span><i class="ck" aria-hidden="true"></i></a></li><li><a href="#m4" data-s="m4"><span class="t-ico">🧬</span><span class="t-txt">الهجرة الكهربائية</span><i class="ck" aria-hidden="true"></i></a></li><li><a href="#m5" data-s="m5"><span class="t-ico">🧩</span><span class="t-txt">الرسومات التخطيطية</span><i class="ck" aria-hidden="true"></i></a></li><li><a href="#m6" data-s="m6"><span class="t-ico">🧫</span><span class="t-txt">برنامج الأناجان</span><i class="ck" aria-hidden="true"></i></a></li></ol>
@@ -557,7 +566,6 @@
                         <button type="button" class="btn" id="startBtn">▶ ابدأ العرض</button>
                         <p class="swipe-hint">اسحب يميناً أو يساراً للتنقل بين الشرائح</p>
                     </div>
-                    <div class="ad-space">[ مساحة إعلانية ]</div>
                 </section>
 
     <article class="method slide" id="m1" data-title="النص العلمي">
@@ -598,7 +606,6 @@
 </div>
 <div class="quiz-feedback"></div>
 </div>
-<div class="ad-space ad-inline" data-ad="m1">[ مساحة إعلانية ]</div>
     </article>
 
     <article class="method slide" id="m2" data-title="المنحنيات والأعمدة">
@@ -668,7 +675,6 @@
 </div>
 <div class="quiz-feedback"></div>
 </div>
-<div class="ad-space ad-inline" data-ad="m2">[ مساحة إعلانية ]</div>
     </article>
 
     <article class="method slide" id="m3" data-title="الجداول">
@@ -708,7 +714,6 @@
 </div>
 <div class="quiz-feedback"></div>
 </div>
-<div class="ad-space ad-inline" data-ad="m3">[ مساحة إعلانية ]</div>
     </article>
 
     <article class="method slide" id="m4" data-title="الهجرة الكهربائية">
@@ -749,7 +754,6 @@
 </div>
 <div class="quiz-feedback"></div>
 </div>
-<div class="ad-space ad-inline" data-ad="m4">[ مساحة إعلانية ]</div>
     </article>
 
     <article class="method slide" id="m5" data-title="الرسومات التخطيطية">
@@ -783,7 +787,6 @@
 </div>
 <div class="quiz-feedback"></div>
 </div>
-<div class="ad-space ad-inline" data-ad="m5">[ مساحة إعلانية ]</div>
     </article>
 
     <article class="method slide" id="m6" data-title="برنامج الأناجان">
@@ -827,7 +830,6 @@
 </div>
 <div class="quiz-feedback"></div>
 </div>
-<div class="ad-space ad-inline" data-ad="m6">[ مساحة إعلانية ]</div>
     </article>
 
                 <section class="slide verdict" id="verdict" data-title="النتيجة">
@@ -852,7 +854,6 @@
                         <button type="button" class="btn ghost" id="copyBtn">📋 انسخ نتيجتي</button>
                     </div>
                     <a class="v-home" href="index.html">🏠 العودة إلى القائمة الرئيسية</a>
-                    <div class="ad-space" data-ad="end">[ مساحة إعلانية ]</div>
                 </section>
             </main>
         </div>
@@ -1081,14 +1082,8 @@
         var act = document.querySelector('.toc a.active'), ol = act && act.closest('ol');
         if (ol && ol.scrollWidth > ol.clientWidth) ol.scrollTo({ left: act.parentNode.offsetLeft - ol.clientWidth / 2 + act.clientWidth / 2, behavior: 'smooth' });
         if (!quiet) { var tp = stage.getBoundingClientRect().top + window.pageYOffset - 64; if (window.pageYOffset > tp) window.scrollTo(0, Math.max(0, tp)); }
-        readProg(); activateAds();
+        readProg();
         if (!quiet && history.replaceState) history.replaceState(null, '', cur === 0 ? location.pathname + location.search : '#' + slides[cur].id);
-    }
-    function activateAds() {
-        slides[cur].querySelectorAll('.ad-space[data-ad]:not(.ad-ready)').forEach(function (ad) {
-            ad.classList.add('ad-ready');
-            // ضع هنا استدعاء تحميل الإعلان الخاص بشبكتك لهذا المكان عند ظهور الشريحة (الإعلانات داخل الشرائح المخفية لا تُحمَّل).
-        });
     }
     function buildSheet() {
         sheetList.innerHTML = '';
