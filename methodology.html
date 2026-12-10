@@ -64,7 +64,7 @@
     .ring circle { fill: none; stroke-width: 7; }
     .r-bg { stroke: var(--line); }
     .r-fg { stroke: var(--hi); stroke-linecap: round; stroke-dasharray: 213.63; stroke-dashoffset: 213.63; transition: stroke-dashoffset 0.6s ease; }
-    .ring-t { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 2px; font-weight: 900; direction: ltr; }
+    .ring-t { position: absolute; inset: 0; display: block; gap: 2px; font-weight: 900; direction: ltr; }
     .ring-t b { font-size: 1.5rem; } .ring-t span { color: var(--muted); font-size: 0.9rem; }
 
     /* التخطيط: فهرس + أوراق */
@@ -98,7 +98,7 @@
     }
     .m-head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
     .m-no {
-        flex: 0 0 auto; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; border-radius: 14px;
+        flex: 0 0 auto; width: 46px; height: 46px; display: block; border-radius: 14px;
         font-size: 1.3rem; font-weight: 900; color: #0f172a; background: var(--hi);
     }
     body.light-theme .m-no { color: #fff; }
@@ -203,7 +203,7 @@
     .v-card:hover { transform: translateY(-3px); }
     .v-card.ok { border-style: solid; border-color: var(--ok); } .v-card.ok::before { background: var(--ok); }
     .v-card.bad { border-style: solid; border-color: var(--bad); background: var(--bad-bg); } .v-card.bad::before { background: var(--bad); }
-    .v-ico { width: 54px; height: 54px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 1.7rem; line-height: 1; background: var(--line); }
+    .v-ico { width: 54px; height: 54px; display: block; border-radius: 50%; font-size: 1.7rem; line-height: 1; background: var(--line); }
     .v-card.ok .v-ico { background: rgba(52, 211, 153, 0.16); } .v-card.bad .v-ico { background: rgba(248, 113, 113, 0.16); }
     .v-name { font-weight: 800; font-size: 0.95rem; line-height: 1.5; min-height: 2.9em; display: flex; align-items: center; }
     .v-chip { padding: 2px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; color: var(--muted); border: 1.5px solid var(--card-border); white-space: nowrap; }
@@ -465,7 +465,7 @@
 
 
     
-.ad-space.ad-persistent { margin: 12px 0 16px; padding: 10px 12px; min-height: 84px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; }
+.ad-space.ad-persistent { margin: 12px 0 16px; padding: 10px 12px; min-height: 84px; display: block; overflow: hidden; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; }
 .ad-space.ad-persistent > div { width: 100%; max-width: 100%; }
 @media (max-width: 639px) { .ad-space.ad-persistent { margin: 10px 12px 14px; padding: 8px; min-height: 72px; border-radius: 12px; } }
 </style>
@@ -541,7 +541,7 @@
 
         
         <div class="ad-space ad-persistent" aria-label="إعلان">
-            <script async="async" data-cfasync="false" src="https://bauval.org/21/3080be80ad70ed7486cc177d534e59a2/invoke.js"></script>
+            <script async="async" data-cfasync="false" src="https://bauval.org/21/3080be80ad70ed7486cc177d534e59a2"></script>
         <div id="container-3080be80ad70ed7486cc177d534e59a2"></div>
         </div>
 <div class="layout">
