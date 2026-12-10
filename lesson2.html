@@ -1023,12 +1023,15 @@
         (function () {
             var el = document.getElementById('bio-responsive-ad');
             if (!el) return;
-            var isMobile = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
+            var isMobile = window.matchMedia && window.matchMedia('(max-width: 799px)').matches;
+            el.style.display = 'flex';
+            el.style.justifyContent = 'center';
+            el.style.alignItems = 'center';
+            el.style.overflow = 'hidden';
+            var s = document.createElement('script');
+            s.setAttribute('data-cfasync', 'false');
             if (isMobile) {
                 el.style.minHeight = '50px';
-                el.style.display = 'flex';
-                el.style.justifyContent = 'center';
-                el.style.alignItems = 'center';
                 window.atOptions = {
                     'key': '807cb7ee0eaa3f3736301bfbb4202527',
                     'format': 'iframe',
@@ -1036,20 +1039,19 @@
                     'width': 320,
                     'params': {}
                 };
-                var ms = document.createElement('script');
-                ms.setAttribute('data-cfasync', 'false');
-                ms.src = 'https://bauval.org/22/807cb7ee0eaa3f3736301bfbb4202527';
-                el.appendChild(ms);
+                s.src = 'https://bauval.org/22/807cb7ee0eaa3f3736301bfbb4202527';
             } else {
-                var nc = document.createElement('div');
-                nc.id = 'container-3080be80ad70ed7486cc177d534e59a2';
-                el.appendChild(nc);
-                var ns = document.createElement('script');
-                ns.async = true;
-                ns.setAttribute('data-cfasync', 'false');
-                ns.src = 'https://bauval.org/21/3080be80ad70ed7486cc177d534e59a2';
-                el.appendChild(ns);
+                el.style.minHeight = '90px';
+                window.atOptions = {
+                    'key': '070b895949b59a91fc991eaa5cf71d16',
+                    'format': 'iframe',
+                    'height': 90,
+                    'width': 728,
+                    'params': {}
+                };
+                s.src = 'https://bauval.org/22/070b895949b59a91fc991eaa5cf71d16';
             }
+            el.appendChild(s);
         })();
         </script>
     </div>
