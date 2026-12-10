@@ -467,7 +467,7 @@
     
 .ad-space.ad-persistent { margin: 12px 0 16px; padding: 10px 12px; min-height: 84px; display: block; overflow: hidden; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px; }
 .ad-space.ad-persistent > div { width: 100%; max-width: 100%; }
-@media (max-width: 639px) { .ad-space.ad-persistent { margin: 10px 12px 14px; padding: 8px; min-height: 72px; border-radius: 12px; } }
+@media (max-width: 639px) { .ad-space.ad-persistent { margin: 10px 12px 14px; padding: 8px; min-height: 54px; border-radius: 12px; } }
 </style>
 <script>
 /* الوضع الليلي/النهاري مشترك بين كل صفحات الموقع ويُحفظ في المتصفح حتى تغيّره أنت.
@@ -541,8 +541,40 @@
 
         
         <div class="ad-space ad-persistent" aria-label="إعلان">
-            <script async="async" data-cfasync="false" src="https://bauval.org/21/3080be80ad70ed7486cc177d534e59a2"></script>
-        <div id="container-3080be80ad70ed7486cc177d534e59a2"></div>
+            <div id="bio-responsive-ad" style="width:100%;text-align:center;"></div>
+        <script>
+        (function () {
+            var el = document.getElementById('bio-responsive-ad');
+            if (!el) return;
+            var isMobile = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
+            if (isMobile) {
+                el.style.minHeight = '50px';
+                el.style.display = 'flex';
+                el.style.justifyContent = 'center';
+                el.style.alignItems = 'center';
+                window.atOptions = {
+                    'key': '807cb7ee0eaa3f3736301bfbb4202527',
+                    'format': 'iframe',
+                    'height': 50,
+                    'width': 320,
+                    'params': {}
+                };
+                var ms = document.createElement('script');
+                ms.setAttribute('data-cfasync', 'false');
+                ms.src = 'https://bauval.org/22/807cb7ee0eaa3f3736301bfbb4202527';
+                el.appendChild(ms);
+            } else {
+                var nc = document.createElement('div');
+                nc.id = 'container-3080be80ad70ed7486cc177d534e59a2';
+                el.appendChild(nc);
+                var ns = document.createElement('script');
+                ns.async = true;
+                ns.setAttribute('data-cfasync', 'false');
+                ns.src = 'https://bauval.org/21/3080be80ad70ed7486cc177d534e59a2';
+                el.appendChild(ns);
+            }
+        })();
+        </script>
         </div>
 <div class="layout">
             <aside class="toc" aria-label="فهرس الشرائح">
