@@ -1,1 +1,5 @@
-canvas,img,svg{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none}
+/* تم السماح بسحب الصور وحفظها ونسخها على الحاسوب والهاتف */
+img {
+    -webkit-user-drag: auto;
+    -webkit-touch-callout: default;
+}
