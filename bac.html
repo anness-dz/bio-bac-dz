@@ -2218,12 +2218,13 @@ window.bioAdGate = (function () {
         var d = read(), t = today();
         write({ last: Date.now(), day: t, count: (d.day === t ? (d.count || 0) : 0) + 1 });
         var go = root.querySelector('.adgate-go'), x = root.querySelector('.adgate-x'), bar = root.querySelector('.adgate-bar > span'), total = Math.max(1, CONFIG.countdownSeconds), left = CONFIG.countdownSeconds;
-        if (bar) { bar.style.transition = 'none'; bar.style.width = '0%'; void bar.offsetWidth; bar.style.transition = ''; }
+        if (bar) { bar.style.transition = 'none'; bar.style.width = '0%'; void bar.offsetWidth; bar.style.transition = 'width ' + total + 's linear'; }
         var slot = document.getElementById('adGateSlot');
         if (slot) slot.innerHTML = '<div class="adgate-ph">[ مساحة إعلانية 300×250 ]</div>';
         go.disabled = true; x.disabled = true;
-        function label() { go.textContent = left > 0 ? 'متابعة إلى الموضوع (' + left + ')' : 'متابعة إلى الموضوع ←'; if (bar) { bar.style.width = Math.min(100, Math.round(((total - left) / total) * 100)) + '%'; } }
+        function label() { go.textContent = left > 0 ? 'متابعة إلى الموضوع (' + left + ')' : 'متابعة إلى الموضوع ←'; }
         label(); root.hidden = false; document.documentElement.style.overflow = 'hidden';
+        if (bar) { requestAnimationFrame(function () { bar.style.width = '100%'; }); }
         /* تأخير تقني خفيف (50ms) لضمان ظهور الصندوق وأبعاده قبل تحميل الإعلان */
         setTimeout(function () {
             if (root.hidden) return;
@@ -6655,13 +6656,21 @@ function openViewer(
 
         e.preventDefault();
 
+        var ids=Object.keys(pinchPointers);
+        var p1=pinchPointers[ids[0]];
+        var p2=pinchPointers[ids[1]];
+        var midX=(p1.x+p2.x)/2;
+        var midY=(p1.y+p2.y)/2;
+        var areaRect=area.getBoundingClientRect();
+        var relY=midY-areaRect.top;
+        var relX=midX-(areaRect.left+areaRect.width/2);
 
+        var oldZoom=zoom;
         var ratio=
           pinchDistance()/
           pinchStartDist;
 
-
-        zoom=
+        var newZoom=
           Math.round(
             Math.max(
               .5,
@@ -6672,8 +6681,17 @@ function openViewer(
             )*100
           )/100;
 
+        if(newZoom!==oldZoom){
+          var scaleRatio=newZoom/oldZoom;
+          var contentY=area.scrollTop+relY;
+          var contentX=relX-panX;
 
-        applyZoom();
+          zoom=newZoom;
+          panX=relX-contentX*scaleRatio;
+          applyZoom();
+
+          area.scrollTop=Math.max(0,contentY*scaleRatio-relY);
+        }
 
       }else if(
         count===1 &&
