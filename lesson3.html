@@ -1088,7 +1088,15 @@
         .tips-list li::before { width: 30px; height: 30px; }
         .tips-title { font-size: 1.05rem; }
     }
-    </style>
+    
+.table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 20px; border-radius: 14px; }
+.table-scroll .science-table { margin-top: 0; min-width: 480px; }
+@media (max-width: 600px) { .science-table th, .science-table td { padding: 10px 12px; font-size: 0.9rem; } }
+
+.ad-space.ad-banner-slot { border-style: solid; border-color: rgba(56, 189, 248, 0.22); min-height: 90px; display: flex; align-items: center; justify-content: center; overflow: hidden; max-width: 100%; padding: 10px; }
+.ad-space.ad-banner-slot > div { width: 100%; max-width: 100%; }
+@media (max-width: 600px) { .ad-space.ad-banner-slot { padding: 8px; margin: 14px 0; min-height: 76px; border-radius: 10px; } }
+</style>
 
 <link rel="stylesheet" href="style.css">
     
@@ -1189,8 +1197,9 @@
 
     <h1>الوحدة 3: النشاط الإنزيمي للبروتينات</h1>
 
-    <div class="ad-space">
-        <span>[ مساحة إعلانية علوية ]</span>
+    <div class="ad-space ad-banner-slot" aria-label="إعلان">
+        <script async="async" data-cfasync="false" src="https://bauval.org/21/3080be80ad70ed7486cc177d534e59a2/invoke.js"></script>
+        <div id="container-3080be80ad70ed7486cc177d534e59a2"></div>
     </div>
 
     <!-- 1 -->
@@ -1355,7 +1364,7 @@
     <!-- جدول المقارنة العلمي بين التأثير العكوس وغير العكوس -->
     <div class="comparison-section">
         <h2><span class="num-badge">09</span> مقارنة بين التأثير العكوس وغير العكوس (الحرارة و pH)</h2>
-        <table class="science-table">
+        <div class="table-scroll"><table class="science-table">
             <thead>
                 <tr>
                     <th>وجه المقارنة</th>
@@ -1385,7 +1394,7 @@
                     <td>يفقد <span style="color: #00f2fe; font-weight: bold;">الإنزيم</span> وظيفته بصورة نهائية ولا يمكنه استرجاع نشاطه.</td>
                 </tr>
             </tbody>
-        </table>
+        </table></div>
     </div>
 
     <!-- 10 -->
@@ -1492,10 +1501,6 @@
             <li><span class="tip-h">فرّق بين المثبطين</span><span class="tip-t">المثبط التنافسي يشبه الركيزة ويتنافس معها على الموقع الفعال فيزول أثره بزيادة الركيزة، أما غير التنافسي فيرتبط بموقع آخر فيغيّر بنية الموقع الفعال ولا يزول أثره بزيادتها.</span></li>
         </ol>
     </section>
-
-    <div class="ad-space">
-        <span>[ مساحة إعلانية سفلية ]</span>
-    </div>
 
     <!-- التنقل السفلي -->
     <div class="bottom-nav">
