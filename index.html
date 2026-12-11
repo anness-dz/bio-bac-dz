@@ -2865,6 +2865,8 @@ body.light-theme .sh-toast { color: #15803d; }
     background: transparent !important;
     box-shadow: none !important;
 }
+
+html.theme-switching, html.theme-switching * { transition: none !important; }
 </style>
 
     <link rel="stylesheet" href="style.css">
@@ -2892,6 +2894,10 @@ body.light-theme .sh-toast { color: #15803d; }
             return best ? best.v : 'dark';
         },
         set: function (v) {
+            var rootEl = document.documentElement;
+            rootEl.classList.add('theme-switching');
+            rootEl.classList.toggle('light-theme', v === 'light');
+            requestAnimationFrame(function () { requestAnimationFrame(function () { rootEl.classList.remove('theme-switching'); }); });
             if (v !== 'light' && v !== 'dark') return;
             var raw = v + '@' + Date.now();
             try { localStorage.setItem(KEY, raw); } catch (e) {}
@@ -2901,7 +2907,11 @@ body.light-theme .sh-toast { color: #15803d; }
         },
         apply: function (v) {
             if (!document.body) return;
+            var rootEl = document.documentElement;
+            rootEl.classList.add('theme-switching');
             var light = v === 'light';
+            rootEl.classList.toggle('light-theme', light);
+            requestAnimationFrame(function () { requestAnimationFrame(function () { rootEl.classList.remove('theme-switching'); }); });
             if (typeof window.updateThemeUI === 'function') {
                 window.updateThemeUI(light);
                 if (typeof window.updateCountdown === 'function') { try { window.updateCountdown(); } catch (e) {} }
@@ -2918,6 +2928,7 @@ body.light-theme .sh-toast { color: #15803d; }
         }
     };
     window.bioTheme = T;
+    if (T.get() === 'light') document.documentElement.classList.add('light-theme');
     /* مزامنة التبويبات والعودة من سجل المتصفح أو إخفاء الصفحة */
     window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) T.sync(); });
     window.addEventListener('pageshow', function (e) { if (e.persisted) T.sync(); });
@@ -2931,6 +2942,7 @@ body.light-theme .sh-toast { color: #15803d; }
 
 </head>
 <body>
+<script>if(window.bioTheme&&bioTheme.get()==='light')document.body.classList.add('light-theme');</script>
     <script>
         // ####################################################################
         // ##   [JS-0]  ذاكرة المتصفح                                        ##

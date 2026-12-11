@@ -2058,6 +2058,8 @@ body { background: radial-gradient(circle at 12% 8%, var(--seal-soft) 0%, transp
 .adgate-go { width: 100%; min-height: 46px; }
 .adgate-go:disabled { opacity: .55; cursor: default; }
 @media (max-width: 360px) { .adgate-slot { min-height: 200px; } }
+
+html.theme-switching, html.theme-switching * { transition: none !important; }
 </style>
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:site_name" content="bio-bac-dz">
@@ -2089,6 +2091,10 @@ body { background: radial-gradient(circle at 12% 8%, var(--seal-soft) 0%, transp
             return best ? best.v : 'dark';              /* أول زيارة: الوضع الليلي */
         },
         set: function (v) {
+            var rootEl = document.documentElement;
+            rootEl.classList.add('theme-switching');
+            rootEl.classList.toggle('light-theme', v === 'light');
+            requestAnimationFrame(function () { requestAnimationFrame(function () { rootEl.classList.remove('theme-switching'); }); });
             var raw = v + '@' + Date.now();
             try { localStorage.setItem(KEY, raw); } catch (e) {}
             try { document.cookie = 'theme=' + encodeURIComponent(raw) + ';max-age=31536000;path=/;SameSite=Lax'; } catch (e) {}
@@ -2097,7 +2103,11 @@ body { background: radial-gradient(circle at 12% 8%, var(--seal-soft) 0%, transp
         },
         apply: function (v) {
             if (!document.body) return;
+            var rootEl = document.documentElement;
+            rootEl.classList.add('theme-switching');
             var light = v === 'light';
+            rootEl.classList.toggle('light-theme', light);
+            requestAnimationFrame(function () { requestAnimationFrame(function () { rootEl.classList.remove('theme-switching'); }); });
             if (typeof window.updateThemeUI === 'function') { window.updateThemeUI(light); if (typeof window.updateCountdown === 'function') { try { window.updateCountdown(); } catch (e) {} } return; }
             document.body.classList.toggle('light-theme', light);
             if (typeof window.paintThemeIcon === 'function') window.paintThemeIcon(light);
@@ -2110,6 +2120,7 @@ body { background: radial-gradient(circle at 12% 8%, var(--seal-soft) 0%, transp
         }
     };
     window.bioTheme = T;
+    if (T.get() === 'light') document.documentElement.classList.add('light-theme');
     /* تحديث فوري في الصفحات الأخرى المفتوحة، وعند العودة للصفحة بزر الرجوع، وعند الرجوع للتبويب */
     window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) T.sync(); });
     window.addEventListener('pageshow', function (e) { if (e.persisted) T.sync(); });
@@ -2250,6 +2261,7 @@ window.bioAdGate = (function () {
 </head>
 
 <body>
+<script>if(window.bioTheme&&bioTheme.get()==='light')document.body.classList.add('light-theme');</script>
 
 <header class="topbar">
 

@@ -1008,6 +1008,8 @@ header.top-navbar, header.top-navbar * { font-family: system-ui, -apple-system, 
 .ad-space.ad-bottom { width: min(100%, 1100px); margin: 18px auto 28px; padding: 10px 14px; min-height: 84px; display: block; overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
 .ad-space.ad-bottom > div { width: 100%; max-width: 100%; }
 @media (max-width: 600px) { .ad-space.ad-bottom { width: calc(100% - 24px); margin: 14px auto 20px; padding: 8px; min-height: 54px; border-radius: 12px; } }
+
+html.theme-switching, html.theme-switching * { transition: none !important; }
 </style>
 <script>
 /* الوضع الليلي/النهاري مشترك بين كل صفحات الموقع ويُحفظ في المتصفح حتى تغيّره أنت.
@@ -1030,6 +1032,10 @@ header.top-navbar, header.top-navbar * { font-family: system-ui, -apple-system, 
             return best ? best.v : 'dark';              /* أول زيارة: الوضع الليلي */
         },
         set: function (v) {
+            var rootEl = document.documentElement;
+            rootEl.classList.add('theme-switching');
+            rootEl.classList.toggle('light-theme', v === 'light');
+            requestAnimationFrame(function () { requestAnimationFrame(function () { rootEl.classList.remove('theme-switching'); }); });
             var raw = v + '@' + Date.now();
             try { localStorage.setItem(KEY, raw); } catch (e) {}
             try { document.cookie = 'theme=' + encodeURIComponent(raw) + ';max-age=31536000;path=/;SameSite=Lax'; } catch (e) {}
@@ -1038,7 +1044,11 @@ header.top-navbar, header.top-navbar * { font-family: system-ui, -apple-system, 
         },
         apply: function (v) {
             if (!document.body) return;
+            var rootEl = document.documentElement;
+            rootEl.classList.add('theme-switching');
             var light = v === 'light';
+            rootEl.classList.toggle('light-theme', light);
+            requestAnimationFrame(function () { requestAnimationFrame(function () { rootEl.classList.remove('theme-switching'); }); });
             if (typeof window.updateThemeUI === 'function') { window.updateThemeUI(light); if (typeof window.updateCountdown === 'function') { try { window.updateCountdown(); } catch (e) {} } return; }
             document.body.classList.toggle('light-theme', light);
             if (typeof window.paintThemeIcon === 'function') window.paintThemeIcon(light);
@@ -1051,6 +1061,7 @@ header.top-navbar, header.top-navbar * { font-family: system-ui, -apple-system, 
         }
     };
     window.bioTheme = T;
+    if (T.get() === 'light') document.documentElement.classList.add('light-theme');
     /* تحديث فوري في الصفحات الأخرى المفتوحة، وعند العودة للصفحة بزر الرجوع، وعند الرجوع للتبويب */
     window.addEventListener('storage', function (e) { if (e.key === KEY || e.key === null) T.sync(); });
     window.addEventListener('pageshow', function (e) { if (e.persisted) T.sync(); });
@@ -1066,6 +1077,7 @@ header.top-navbar, header.top-navbar * { font-family: system-ui, -apple-system, 
 
 
 <body>
+<script>if(window.bioTheme&&bioTheme.get()==='light')document.body.classList.add('light-theme');</script>
 
 <!-- الفقاعات الزخرفية في الخلفية (لا تحتوي محتوى، فقط للجمالية) -->
 <div class="blob-field" aria-hidden="true">
