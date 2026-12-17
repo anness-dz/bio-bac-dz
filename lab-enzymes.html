@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>bio-bac-dz | المختبر التفاعلي 3D: النشاط الإنزيمي</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0b1120;
+  --panel: #131c31;
+  --panel-2: #19243d;
+  --border: rgba(56, 189, 248, 0.22);
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --emerald: #10b981;
+  --amber: #f59e0b;
+  --purple: #c084fc;
+  --rose: #f43f5e;
+}
+html.light-theme {
+  --bg: #f1f5f9;
+  --panel: #ffffff;
+  --panel-2: #f8fafc;
+  --border: rgba(2, 132, 199, 0.22);
+  --text: #0f172a;
+  --muted: #475569;
+  --accent: #0284c7;
+  --emerald: #059669;
+  --amber: #d97706;
+  --purple: #9333ea;
+  --rose: #e11d48;
+}
+html.theme-switching, html.theme-switching * { transition: none !important; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Tajawal', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  line-height: 1.5;
+}
+.app-shell { max-width: 1280px; margin: 0 auto; padding: 14px 16px 20px; }
+.topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+  padding: 12px 18px; margin-bottom: 14px;
+  box-shadow: 0 8px 28px rgba(2, 6, 23, 0.22);
+}
+html.light-theme .topbar { box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06); }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-badge {
+  width: 42px; height: 42px; border-radius: 13px;
+  background: linear-gradient(135deg, #0ea5e9, #10b981);
+  display: grid; place-items: center; font-size: 1.3rem; color: #fff; flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.32);
+}
+.brand h1 { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.01em; }
+.brand p { font-size: 0.78rem; color: var(--muted); }
+.top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn {
+  border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+  font-family: inherit; font-size: 0.83rem; font-weight: 700;
+  padding: 8px 14px; border-radius: 11px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+.btn-primary { background: linear-gradient(135deg, #0284c7, #0ea5e9); color: #fff; border-color: transparent; box-shadow: 0 4px 12px rgba(14, 165, 233, 0.28); }
+.btn-emerald { background: linear-gradient(135deg, #059669, #10b981); color: #fff; border-color: transparent; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.26); }
+.main-grid { display: grid; grid-template-columns: 1.36fr 1fr; gap: 14px; align-items: start; }
+.card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 20px; padding: 15px;
+  box-shadow: 0 10px 30px rgba(2, 6, 23, 0.18);
+}
+html.light-theme .card { box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06); }
+.tank-wrap {
+  position: relative; width: 100%; height: 430px; border-radius: 14px; overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, rgba(14, 165, 233, 0.16), rgba(15, 23, 42, 0.94));
+  border: 1px solid var(--border); touch-action: none;
+}
+html.light-theme .tank-wrap {
+  background: radial-gradient(circle at 50% 35%, rgba(14, 165, 233, 0.15), #dbeafe);
+}
+#tankCanvas { width: 100%; height: 100%; display: block; cursor: grab; }
+#tankCanvas:active { cursor: grabbing; }
+.tank-hud {
+  position: absolute; top: 10px; right: 10px; left: 10px;
+  display: flex; justify-content: space-between; align-items: center;
+  pointer-events: none; gap: 8px; flex-wrap: wrap;
+}
+.status-pill {
+  pointer-events: auto; background: rgba(15, 23, 42, 0.82); color: #f8fafc;
+  backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 999px; padding: 5px 12px; font-size: 0.78rem; font-weight: 700;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); }
+.dot.warn { background: var(--amber); }
+.dot.danger { background: var(--rose); }
+.dot.done { background: var(--purple); }
+.cam-controls { position: absolute; bottom: 10px; left: 10px; display: flex; gap: 6px; }
+.cam-btn {
+  width: 34px; height: 34px; border-radius: 9px;
+  border: 1px solid rgba(255,255,255,0.18); background: rgba(15, 23, 42, 0.78);
+  color: #fff; font-weight: 800; cursor: pointer; display: grid; place-items: center;
+}
+.legend {
+  display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 10px; padding: 8px 12px;
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px;
+  font-size: 0.76rem; color: var(--muted);
+}
+.legend-item { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.swatch { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 11px; }
+.kpi {
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 14px;
+  padding: 10px 12px; position: relative; overflow: hidden;
+}
+.kpi-label { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+.kpi-val { font-size: 1.15rem; font-weight: 800; margin-top: 2px; }
+.speed-bar-bg {
+  width: 100%; height: 7px; border-radius: 999px;
+  background: rgba(148, 163, 184, 0.2); overflow: hidden; margin-top: 6px;
+}
+.speed-bar-fill {
+  height: 100%; width: 0%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--emerald)); transition: width 0.2s ease;
+}
+.controls-group { display: flex; flex-direction: column; gap: 8px; }
+.sliders-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.slider-row {
+  background: var(--panel-2); border: 1px solid var(--border);
+  border-radius: 13px; padding: 8px 11px;
+}
+.slider-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+  font-size: 0.8rem; font-weight: 700; margin-bottom: 6px;
+}
+.slider-val {
+  color: var(--accent); font-weight: 800; direction: ltr;
+  background: rgba(56, 189, 248, 0.12); padding: 1px 7px; border-radius: 999px; font-size: 0.76rem;
+}
+input[type="range"] {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+  border-radius: 999px; background: rgba(148, 163, 184, 0.28); outline: none; cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--accent); border: 2px solid #fff; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.45); cursor: pointer;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--accent); border: 2px solid #fff; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.45); cursor: pointer;
+}
+.seg-row {
+  background: var(--panel-2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 8px 12px;
+}
+.seg-label { font-size: 0.8rem; font-weight: 700; margin-bottom: 6px; display: block; }
+.seg-group { display: grid; gap: 6px; }
+.seg-2 { grid-template-columns: repeat(2, 1fr); }
+.seg-3 { grid-template-columns: repeat(3, 1fr); }
+.seg-btn {
+  border: 1px solid var(--border); background: var(--panel); color: var(--muted);
+  font-family: inherit; font-size: 0.77rem; font-weight: 700;
+  padding: 6px 8px; border-radius: 8px; cursor: pointer; text-align: center;
+}
+.seg-btn.active { background: var(--accent); color: #fff; border-color: transparent; }
+.seg-btn.active-rose { background: var(--rose); color: #fff; border-color: transparent; }
+.seg-btn.active-amber { background: var(--amber); color: #fff; border-color: transparent; }
+
+.toggle-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--panel-2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 9px 12px; font-size: 0.83rem; font-weight: 700;
+}
+.switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.switch-slider {
+  position: absolute; inset: 0; background: #475569; border-radius: 999px; cursor: pointer; transition: 0.2s;
+}
+.switch-slider::before {
+  content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px;
+  background: #fff; border-radius: 50%; transition: 0.2s;
+}
+.switch input:checked + .switch-slider { background: #60a5fa; }
+.switch input:checked + .switch-slider::before { transform: translateX(20px); }
+
+.chart-card { margin-top: 14px; }
+.chart-title {
+  font-size: 0.88rem; font-weight: 800; margin-bottom: 8px;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+}
+.chart-tabs { display: inline-flex; gap: 6px; }
+.tab-btn {
+  border: 1px solid var(--border); background: var(--panel-2); color: var(--muted);
+  font-family: inherit; font-size: 0.76rem; font-weight: 700;
+  padding: 4px 10px; border-radius: 8px; cursor: pointer;
+}
+.tab-btn.active { background: var(--accent); color: #fff; border-color: transparent; }
+.tab-btn.pinned { background: rgba(148, 163, 184, 0.24); color: var(--text); border-color: var(--accent); }
+.curve-filter { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.curve-filter-label { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
+.cf-btn { border: 1px solid var(--border); background: var(--panel-2); color: var(--muted); font-family: inherit; font-size: 0.73rem; font-weight: 700; padding: 3px 9px; border-radius: 7px; cursor: pointer; }
+.cf-btn.active { background: var(--emerald); color: #fff; border-color: transparent; }
+.focus-pill { pointer-events: auto; background: rgba(245, 158, 11, 0.92); color: #0f172a; border: none; border-radius: 999px; padding: 5px 11px; font-family: inherit; font-size: 0.76rem; font-weight: 800; cursor: pointer; display: none; align-items: center; gap: 5px; }
+.chart-box { position: relative; height: 235px; width: 100%; }
+.note-box {
+  margin-top: 10px; background: var(--panel-2); border-right: 3px solid var(--accent);
+  border-radius: 10px; padding: 9px 12px; font-size: 0.81rem; color: var(--muted);
+}
+
+@media (max-width: 900px) {
+  .main-grid { grid-template-columns: 1fr; }
+  .tank-wrap { height: 340px; }
+}
+@media (max-width: 520px) {
+  .app-shell { padding: 10px; }
+  .topbar { padding: 10px 12px; flex-wrap: wrap; }
+  .brand h1 { font-size: 0.96rem; }
+  .tank-wrap { height: 290px; }
+  .sliders-grid { grid-template-columns: 1fr; }
+  .kpi-val { font-size: 1.05rem; }
+}
+
+/* Unified bio-bac-dz Topbar & Fade Overlay */
+html.light-theme, body.light-theme { --bg: #f1f5f9; }
+.page-fade-overlay {
+  position: fixed; inset: 0; z-index: 9999; background: #0b1120;
+  opacity: 0; pointer-events: none; transition: opacity 0.26s ease;
+}
+html.light-theme .page-fade-overlay { background: #ffffff; }
+body.page-leaving .page-fade-overlay { opacity: 1; pointer-events: auto; }
+
+.topbar {
+  background: rgba(15, 23, 42, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-color: rgba(255, 255, 255, 0.11);
+  border-radius: 18px;
+}
+html.light-theme .topbar {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(15, 23, 42, 0.12);
+}
+.site-brand {
+  display: inline-flex; flex-direction: row; align-items: center; gap: 10px;
+  text-decoration: none; color: inherit; flex-shrink: 0;
+}
+.site-brand-logo { width: 34px; height: 34px; object-fit: contain; flex-shrink: 0; }
+.site-brand-name {
+  font-size: 1.35rem; font-weight: 800;
+  background: linear-gradient(135deg, #38bdf8, #818cf8);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  white-space: nowrap;
+}
+.lab-heading {
+  display: flex; align-items: center; gap: 10px; min-width: 0;
+}
+.lab-divider { width: 1px; height: 28px; background: var(--border); flex-shrink: 0; }
+.lab-heading h1 { font-size: 1.02rem; font-weight: 800; white-space: nowrap; }
+.lab-heading p { font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-link-btn {
+  text-decoration: none;
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 14px 6px 9px; border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(30, 41, 59, 0.72));
+  color: #f8fafc; font-family: inherit; font-size: 0.82rem; font-weight: 700;
+  cursor: pointer; backdrop-filter: blur(10px);
+  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease, color 0.2s ease;
+}
+.nav-link-btn .nav-ico-wrap {
+  width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(56, 189, 248, 0.18); color: #38bdf8; flex-shrink: 0;
+  transition: transform 0.25s ease, background 0.25s ease;
+}
+.nav-link-btn:hover {
+  transform: translateY(-1px); border-color: #38bdf8;
+  box-shadow: 0 8px 20px rgba(56, 189, 248, 0.24); color: #e0f2fe;
+}
+.nav-link-btn:hover .nav-ico-wrap {
+  transform: translateX(2px); background: rgba(56, 189, 248, 0.28);
+}
+html.light-theme .nav-link-btn {
+  background: linear-gradient(135deg, #ffffff, #f8fafc);
+  border-color: rgba(2, 132, 199, 0.25); color: #0f172a;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff;
+}
+html.light-theme .nav-link-btn .nav-ico-wrap {
+  background: rgba(2, 132, 199, 0.14); color: #0284c7;
+}
+html.light-theme .nav-link-btn:hover {
+  border-color: #0284c7; color: #0369a1;
+  box-shadow: 0 8px 20px rgba(2, 132, 199, 0.20);
+}
+.theme-pill-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 13px 6px 9px; border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(30, 41, 59, 0.72));
+  color: #f8fafc; font-family: inherit; font-size: 0.82rem; font-weight: 700;
+  cursor: pointer; backdrop-filter: blur(10px);
+  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.theme-pill-btn:hover { transform: translateY(-1px); border-color: #38bdf8; box-shadow: 0 8px 20px rgba(56, 189, 248, 0.22); }
+.theme-pill-btn .theme-ico-wrap {
+  width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(129, 140, 248, 0.18); color: #a5b4fc;
+  transition: transform 0.35s ease, background 0.3s ease, color 0.3s ease;
+}
+.theme-pill-btn:hover .theme-ico-wrap { transform: rotate(22deg) scale(1.08); }
+html.light-theme .theme-pill-btn {
+  background: linear-gradient(135deg, #ffffff, #f8fafc);
+  border-color: rgba(15, 23, 42, 0.14); color: #0f172a;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08), inset 0 1px 0 #ffffff;
+}
+html.light-theme .theme-pill-btn:hover { border-color: #f59e0b; box-shadow: 0 8px 20px rgba(245, 158, 11, 0.22); }
+html.light-theme .theme-pill-btn .theme-ico-wrap { background: rgba(245, 158, 11, 0.16); color: #d97706; }
+@media (max-width: 900px) {
+  .topbar { flex-wrap: wrap; }
+  .lab-divider, .lab-heading p { display: none; }
+}
+@media (max-width: 640px) {
+  .top-actions { gap: 6px; }
+  .nav-link-btn, .theme-pill-btn {
+    width: 36px; height: 36px; padding: 0; justify-content: center;
+  }
+  .nav-link-btn > span:not(.nav-ico-wrap),
+  .theme-pill-btn #themeLabel {
+    display: none;
+  }
+  .nav-link-btn .nav-ico-wrap,
+  .theme-pill-btn .theme-ico-wrap {
+    width: 24px; height: 24px;
+  }
+}
+@media (max-width: 520px) {
+  .lab-heading h1 { font-size: 0.92rem; }
+  .site-brand-name { font-size: 1.15rem; }
+}
+</style>
+<script>
+(function () {
+  var KEY = 'theme', WN = 'bio-theme=';
+  var bc = null; try { bc = new BroadcastChannel('bio-theme'); } catch (e) {}
+  function parse(raw) {
+    if (!raw) return null;
+    var m = String(raw).match(/^(light|dark)(?:@(\d+))?$/);
+    return m ? { v: m[1], t: m[2] ? +m[2] : 0 } : null;
+  }
+  function readLS() { try { return parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
+  function readCookie() { try { var m = document.cookie.match(/(?:^|; )theme=([^;]*)/); return m ? parse(decodeURIComponent(m[1])) : null; } catch (e) { return null; } }
+  function readWN() { var m = (window.name || '').match(/(?:^|;)bio-theme=((?:light|dark)(?:@\d+)?)(?=;|$)/); return m ? parse(m[1]) : null; }
+  window.bioTheme = {
+    get: function () {
+      var best = null;
+      [readLS(), readCookie(), readWN()].forEach(function (x) { if (x && (!best || x.t > best.t)) best = x; });
+      return best ? best.v : 'dark';
+    },
+    set: function (v) {
+      if (v !== 'light' && v !== 'dark') return;
+      var raw = v + '@' + Date.now();
+      try { localStorage.setItem(KEY, raw); } catch (e) {}
+      try { document.cookie = 'theme=' + encodeURIComponent(raw) + ';max-age=31536000;path=/;SameSite=Lax'; } catch (e) {}
+      try { window.name = (window.name || '').replace(/(?:^|;)bio-theme=[^;]*/, '') + (window.name && !/bio-theme=/.test(window.name) ? ';' : '') + WN + raw; } catch (e) {}
+      try { if (bc) bc.postMessage(v); } catch (e) {}
+    }
+  };
+  if (bc) bc.onmessage = function () { if (window.syncLabTheme) window.syncLabTheme(); };
+  window.addEventListener('storage', function (e) { if ((e.key === KEY || e.key === null) && window.syncLabTheme) window.syncLabTheme(); });
+})();
+</script>
+</head>
+<body>
+<div class="page-fade-overlay" id="pageFadeOverlay" aria-hidden="true"></div>
+<div class="app-shell">
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:12px;min-width:0;flex-wrap:wrap;">
+      <a href="index.html" class="site-brand" id="homeBrandLink" title="العودة إلى الرئيسية (bio-bac-dz)" dir="ltr">
+        <span class="site-brand-name">bio-bac-dz</span>
+        <img src="favicon.png" alt="شعار bio-bac-dz" class="site-brand-logo" onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='block';" />
+        <svg class="site-brand-logo" viewBox="0 0 36 36" fill="none" aria-hidden="true" style="display:none;">
+          <defs>
+            <linearGradient id="brandGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#10b981"/>
+            </linearGradient>
+          </defs>
+          <rect width="36" height="36" rx="10" fill="rgba(56,189,248,0.14)" stroke="url(#brandGrad)" stroke-width="1.5"/>
+          <path d="M12 9c0 5 12 4 12 9s-12 4-12 9M24 9c0 5-12 4-12 9s12 4 12 9" stroke="url(#brandGrad)" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="14" y1="13" x2="22" y2="13" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="14" y1="23" x2="22" y2="23" stroke="#10b981" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </a>
+      <span class="lab-divider" aria-hidden="true"></span>
+      <div class="lab-heading">
+        <div>
+          <h1>مختبر النشاط الإنزيمي 3D</h1>
+          <p>الوحدة 3 • ارتباط موجه بالموقع الفعال، نوعية مزدوجة، وتخرّب حراري</p>
+        </div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a href="labs-home.html" class="nav-link-btn" id="backLabsLink" title="العودة إلى بوابة المختبرات" aria-label="العودة إلى بوابة المختبرات"><span class="nav-ico-wrap" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span><span>المختبرات</span></a>
+      <button type="button" class="btn btn-emerald" id="resetBtn">⟳ إعادة التجربة</button>
+      <button type="button" class="btn btn-primary" id="pauseBtn">⏸ إيقاف مؤقت</button>
+      <button type="button" class="theme-pill-btn" id="themeBtn" aria-label="تبديل الوضع الليلي والنهاري">
+        <span class="theme-ico-wrap" id="themeIcoWrap" aria-hidden="true"></span>
+        <span id="themeLabel">الوضع الليلي</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="main-grid">
+    <section class="card">
+      <div class="tank-wrap" id="tankWrap">
+        <canvas id="tankCanvas"></canvas>
+        <div class="tank-hud">
+          <span class="status-pill"><span class="dot" id="stateDot"></span><span id="stateText">تحفيز نشط</span></span>
+          <button type="button" class="focus-pill" id="unfocusBtn">✕ إنهاء التركيز</button>
+          <span class="status-pill">اسحب للتدوير • انقر على إنزيم للتركيز</span>
+        </div>
+        <div class="cam-controls">
+          <button type="button" class="cam-btn" id="camIn" title="تقريب">+</button>
+          <button type="button" class="cam-btn" id="camOut" title="إبعاد">−</button>
+          <button type="button" class="cam-btn" id="camReset" title="إعادة الزاوية">⟳</button>
+        </div>
+      </div>
+
+      <div class="legend">
+        <span class="legend-item"><span class="swatch" style="background:#38bdf8"></span> إنزيم (E) + جذور ذهبية</span>
+        <span class="legend-item"><span class="swatch" style="background:linear-gradient(135deg,#10b981 50%,#06b6d4 50%)"></span> ركيزة نوعية (S / S1+S2)</span>
+        <span class="legend-item"><span class="swatch" style="background:#60a5fa"></span> ركيزة غير نوعية (لا ترتبط)</span>
+        <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span> معقد (ES)</span>
+        <span class="legend-item"><span class="swatch" style="background:#c084fc"></span> نواتج (P)</span>
+        <span class="legend-item"><span class="swatch" style="background:#f43f5e"></span> مثبط تنافسي</span>
+        <span class="legend-item"><span class="swatch" style="background:#f97316;border-radius:3px"></span> مثبط لاتنافسي</span>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-title">
+          <div class="chart-tabs" style="flex-wrap:wrap;">
+            <button type="button" class="tab-btn active" id="tabTime">الزمن [S]/[P]/[ES]</button>
+            <button type="button" class="tab-btn" id="tabSpeed">Vi بدلالة [S]</button>
+            <button type="button" class="tab-btn" id="tabTemp">Vi بدلالة T°</button>
+            <button type="button" class="tab-btn" id="tabPh">Vi بدلالة pH</button>
+            <button type="button" class="tab-btn" id="pinChartBtn" title="حفظ المنحنى الحالي كمرجع للمقارنة">📌 تثبيت مرجع</button>
+          </div>
+          <span style="font-size:0.78rem;color:var(--muted)" id="vmaxText">Vmax: —</span>
+        </div>
+        <div class="curve-filter" id="timeFocusBar">
+          <span class="curve-filter-label">عرض المنحنى:</span>
+          <button type="button" class="cf-btn active" data-focus="all">الكل</button>
+          <button type="button" class="cf-btn" data-focus="freeE">الإنزيم الحر [E]</button>
+          <button type="button" class="cf-btn" data-focus="es">المعقد [ES]</button>
+          <button type="button" class="cf-btn" data-focus="s">الركيزة [S]</button>
+          <button type="button" class="cf-btn" data-focus="p">الناتج [P]</button>
+        </div>
+        <div class="chart-box">
+          <canvas id="speedChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <aside class="card">
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">السرعة الفعلية المقاسة (Vi)</div>
+          <div class="kpi-val" id="viVal" style="color:var(--emerald)">0.00 تفاعل/ث</div>
+          <div class="speed-bar-bg"><div class="speed-bar-fill" id="viBar"></div></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">تشبّع المواقع الفعالة</div>
+          <div class="kpi-val" id="satVal" style="color:var(--amber)">0%</div>
+          <div class="speed-bar-bg"><div class="speed-bar-fill" id="satBar" style="background:linear-gradient(90deg,#f59e0b,#ef4444)"></div></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">الركيزة الحرة [S] / المعقّد (ES)</div>
+          <div class="kpi-val" id="esVal">24 / 0</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">النواتج المتكوّنة (P)</div>
+          <div class="kpi-val" id="prodVal" style="color:var(--purple)">0</div>
+        </div>
+      </div>
+
+      <div class="controls-group">
+        <div class="seg-row">
+          <span class="seg-label">نوع التفاعل الإنزيمي</span>
+          <div class="seg-group seg-2">
+            <button type="button" class="seg-btn active" id="rxBreakBtn">تفكيك (S → P1 + P2)</button>
+            <button type="button" class="seg-btn" id="rxBuildBtn">تركيب (S1 + S2 → P)</button>
+          </div>
+        </div>
+
+        <div class="seg-row">
+          <span class="seg-label">الـ pH الأمثل للإنزيم</span>
+          <div class="seg-group seg-3">
+            <button type="button" class="seg-btn" id="optPh2Btn">pH 2.0</button>
+            <button type="button" class="seg-btn active" id="optPh7Btn">pH 7.0</button>
+            <button type="button" class="seg-btn" id="optPh8Btn">pH 8.5</button>
+          </div>
+        </div>
+
+        <div class="seg-row">
+          <span class="seg-label">المثبطات الإنزيمية</span>
+          <div class="seg-group seg-3">
+            <button type="button" class="seg-btn active" id="inhNoneBtn">بدون مثبط</button>
+            <button type="button" class="seg-btn" id="inhCompBtn">تنافسي</button>
+            <button type="button" class="seg-btn" id="inhNonCompBtn">لاتنافسي</button>
+          </div>
+        </div>
+
+        <div class="slider-row" id="inhSliderRow" style="display:none;">
+          <div class="slider-head">
+            <span>تركيز المثبّط [I]</span>
+            <span class="slider-val" id="inhVal">8</span>
+          </div>
+          <input type="range" id="inhSlider" min="1" max="60" value="8" step="1">
+        </div>
+
+        <label class="toggle-row">
+          <span>إضافة ركيزة غير نوعية (تثبت النوعية المزدوجة)</span>
+          <span class="switch">
+            <input type="checkbox" id="nonSpecToggle">
+            <span class="switch-slider"></span>
+          </span>
+        </label>
+
+<div class="sliders-grid">
+        <div class="slider-row">
+          <div class="slider-head">
+            <span>كمية الإنزيمات [E]</span>
+            <span class="slider-val" id="eVal">5</span>
+          </div>
+          <input type="range" id="eSlider" min="1" max="30" value="5" step="1">
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <span>كمية الركيزة الأولية [S]₀</span>
+            <span class="slider-val" id="sVal">24</span>
+          </div>
+          <input type="range" id="sSlider" min="4" max="200" value="24" step="2">
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <span>درجة الحرارة (T)</span>
+            <span class="slider-val" id="tVal">37 °C</span>
+          </div>
+          <input type="range" id="tSlider" min="0" max="70" value="37" step="1">
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <span>درجة الحموضة الحالية (pH)</span>
+            <span class="slider-val" id="phVal">7.0</span>
+          </div>
+          <input type="range" id="phSlider" min="1" max="12" value="7" step="0.5">
+        </div>
+        </div>
+      </div>
+
+      <div class="note-box" id="bioNote">
+        لا يرتبط الإنزيم إلا بالركيزة النوعية التي تقابل فتحة الموقع الفعال، بينما ترتد الجزيئات الأخرى عند الاصطدام بظهر الإنزيم.
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var state = {
+    enzymes: 5,
+    initialSubstrates: 24,
+    temp: 37,
+    ph: 7.0,
+    optPh: 7.0,
+    reactionType: 'break',
+    inhibitorMode: 'none',
+    inhibitorCount: 8,
+    nonSpecific: false,
+    paused: false,
+    productsCount: 0,
+    elapsedSec: 0,
+    chartMode: 'time',
+    timeCurveFocus: 'all',
+    light: false,
+    anyDenatured: false
+  };
+
+  state.light = window.bioTheme ? (window.bioTheme.get() === 'light') : false;
+
+  var els = {
+    eSlider: document.getElementById('eSlider'),
+    sSlider: document.getElementById('sSlider'),
+    tSlider: document.getElementById('tSlider'),
+    phSlider: document.getElementById('phSlider'),
+    nonSpecToggle: document.getElementById('nonSpecToggle'),
+    eVal: document.getElementById('eVal'),
+    sVal: document.getElementById('sVal'),
+    tVal: document.getElementById('tVal'),
+    phVal: document.getElementById('phVal'),
+    viVal: document.getElementById('viVal'),
+    viBar: document.getElementById('viBar'),
+    satVal: document.getElementById('satVal'),
+    satBar: document.getElementById('satBar'),
+    esVal: document.getElementById('esVal'),
+    prodVal: document.getElementById('prodVal'),
+    vmaxText: document.getElementById('vmaxText'),
+    stateDot: document.getElementById('stateDot'),
+    stateText: document.getElementById('stateText'),
+    bioNote: document.getElementById('bioNote'),
+    pauseBtn: document.getElementById('pauseBtn'),
+    resetBtn: document.getElementById('resetBtn'),
+    themeBtn: document.getElementById('themeBtn'),
+    tabTime: document.getElementById('tabTime'),
+    tabSpeed: document.getElementById('tabSpeed'),
+    tabTemp: document.getElementById('tabTemp'),
+    tabPh: document.getElementById('tabPh'),
+    rxBreakBtn: document.getElementById('rxBreakBtn'),
+    rxBuildBtn: document.getElementById('rxBuildBtn'),
+    optPh2Btn: document.getElementById('optPh2Btn'),
+    optPh7Btn: document.getElementById('optPh7Btn'),
+    optPh8Btn: document.getElementById('optPh8Btn'),
+    inhNoneBtn: document.getElementById('inhNoneBtn'),
+    inhCompBtn: document.getElementById('inhCompBtn'),
+    inhNonCompBtn: document.getElementById('inhNonCompBtn'),
+    inhSliderRow: document.getElementById('inhSliderRow'),
+    inhSlider: document.getElementById('inhSlider'),
+    inhVal: document.getElementById('inhVal'),
+    pinChartBtn: document.getElementById('pinChartBtn'),
+    timeFocusBar: document.getElementById('timeFocusBar'),
+    unfocusBtn: document.getElementById('unfocusBtn'),
+    tankWrap: document.getElementById('tankWrap'),
+    tankCanvas: document.getElementById('tankCanvas')
+  };
+
+  var MOON_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>';
+  var SUN_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"/><path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>';
+
+  function applyTheme(light, persist) {
+    state.light = light;
+    document.documentElement.classList.add('theme-switching');
+    document.documentElement.classList.toggle('light-theme', light);
+    document.body.classList.toggle('light-theme', light);
+    var ico = document.getElementById('themeIcoWrap');
+    var lbl = document.getElementById('themeLabel');
+    if (ico) ico.innerHTML = light ? SUN_SVG : MOON_SVG;
+    if (lbl) lbl.textContent = light ? 'الوضع النهاري' : 'الوضع الليلي';
+    if (persist !== false && window.bioTheme) window.bioTheme.set(light ? 'light' : 'dark');
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { document.documentElement.classList.remove('theme-switching'); });
+    });
+    if (window.speedChartObj) updateChartColors();
+  }
+  window.syncLabTheme = function () {
+    applyTheme(window.bioTheme ? (window.bioTheme.get() === 'light') : false, false);
+  };
+  applyTheme(state.light, false);
+  els.themeBtn.addEventListener('click', function () { applyTheme(!state.light, true); });
+
+  function smoothGo(url) {
+    document.body.classList.add('page-leaving');
+    setTimeout(function () { window.location.href = url; }, 220);
+  }
+  window.addEventListener('pageshow', function () { document.body.classList.remove('page-leaving'); });
+  ['homeBrandLink', 'backLabsLink'].forEach(function (id) {
+    var link = document.getElementById(id);
+    if (!link) return;
+    link.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      smoothGo(link.getAttribute('href'));
+    });
+  });
+
+  function computeActivityFactor(temp, ph, optPh) {
+    var tempFactor = 0;
+    if (temp <= 37) tempFactor = Math.max(0.05, Math.exp(-Math.pow((temp - 37) / 16, 2)));
+    else if (temp < 55) tempFactor = Math.max(0, Math.exp(-Math.pow((temp - 37) / 8.5, 2)));
+    var diffPh = Math.abs(ph - optPh);
+    var phFactor = Math.max(0, Math.exp(-Math.pow(diffPh / 2.1, 2)));
+    if (diffPh >= 4.2) phFactor = 0;
+    return {
+      total: tempFactor * phFactor,
+      thermalDenatured: temp >= 55,
+      phDenatured: diffPh >= 4.2,
+      coldSlow: (temp < 15 && diffPh < 4.2)
+    };
+  }
+
+  function computeKinetics(E, S, temp, ph, optPh, inhMode, inhCount) {
+    var act = computeActivityFactor(temp, ph, optPh);
+    var ratio = (inhCount || 8) / 8;
+    var Km = inhMode === 'competitive' ? 10 * (1 + 1.4 * ratio) : 10;
+    var vmaxFactor = inhMode === 'noncompetitive' ? Math.max(0.18, 1 / (1 + 0.9 * ratio)) : 1.0;
+    var kcat = 1.0 * act.total * vmaxFactor;
+    var vmax = E * kcat;
+    var vi = S > 0 ? vmax * (S / (Km + S)) : 0;
+    return { vi: vi, vmax: vmax, act: act, Km: Km };
+  }
+
+  // Track real measured reaction events in tank over a sliding 3.5-second window
+  var reactionEvents = [];
+    pauseStartedAt = 0;
+  var pauseStartedAt = 0;
+  function recordReactionEvent() {
+    reactionEvents.push(performance.now());
+  }
+  function getMeasuredVelocity() {
+    var now = (state.paused && pauseStartedAt) ? pauseStartedAt : performance.now();
+    while (reactionEvents.length && now - reactionEvents[0] > 4000) {
+      reactionEvents.shift();
+    }
+    var winSec = Math.max(1.2, Math.min(4.0, state.elapsedSec || 1.2));
+    return reactionEvents.length / winSec;
+  }
+
+  // --- Chart.js Setup ---
+  var ctxChart = document.getElementById('speedChart').getContext('2d');
+  var sPoints = [];
+  for (var sx = 0; sx <= 200; sx += 5) sPoints.push(sx);
+  var tPoints = [];
+  for (var tx = 0; tx <= 70; tx += 2) tPoints.push(tx);
+  var phPoints = [];
+  for (var px = 1; px <= 12; px += 0.5) phPoints.push(px);
+
+  var speedSeries = [];
+  var timeSeries = {
+    sData: [{ x: 0, y: state.initialSubstrates }],
+    pData: [{ x: 0, y: 0 }],
+    esData: [{ x: 0, y: 0 }],
+    freeEData: [{ x: 0, y: state.enzymes }],
+    plateauTicks: 0
+  };
+
+  var speedChartObj = new Chart(ctxChart, {
+    type: 'line',
+    data: {
+      datasets: [
+        { label: 'الركيزة [S]', data: timeSeries.sData, borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.14)', borderWidth: 2.5, fill: true, tension: 0.25, pointRadius: 0 },
+        { label: 'الناتج [P]', data: timeSeries.pData, borderColor: '#c084fc', backgroundColor: 'rgba(192, 132, 252, 0.12)', borderWidth: 2.5, fill: true, tension: 0.25, pointRadius: 0 },
+        { label: 'المعقد [ES]', data: timeSeries.esData, borderColor: '#f59e0b', backgroundColor: 'transparent', borderDash: [], borderWidth: 2, fill: false, tension: 0.25, pointRadius: 0, showLine: true },
+        { label: 'مرجع 1', data: [], borderColor: '#94a3b8', borderDash: [5, 5], borderWidth: 2, fill: false, pointRadius: 0, hidden: true },
+        { label: 'مرجع 2', data: [], borderColor: '#cbd5e1', borderDash: [3, 4], borderWidth: 1.8, fill: false, pointRadius: 0, hidden: true },
+        { label: 'الإنزيم الحر [E]', data: timeSeries.freeEData, borderColor: '#38bdf8', backgroundColor: 'transparent', borderWidth: 2, fill: false, tension: 0.25, pointRadius: 0, showLine: true }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      plugins: { legend: { display: true, labels: { color: '#94a3b8', boxWidth: 12, filter: function (item, data) { return !data.datasets[item.datasetIndex].hidden; } } } },
+      scales: {
+        x: { type: 'linear', min: 0, title: { display: true, text: 'الزمن (ثانية)', color: '#94a3b8' }, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.12)' } },
+        y: { beginAtZero: true, title: { display: true, text: 'الكمية', color: '#94a3b8' }, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.12)' } }
+      }
+    }
+  });
+  window.speedChartObj = speedChartObj;
+
+  function updateChartColors() {
+    var c = state.light ? '#475569' : '#94a3b8';
+    speedChartObj.options.scales.x.title.color = c;
+    speedChartObj.options.scales.x.ticks.color = c;
+    speedChartObj.options.scales.y.title.color = c;
+    speedChartObj.options.scales.y.ticks.color = c;
+    speedChartObj.options.plugins.legend.labels.color = c;
+    speedChartObj.update();
+  }
+
+  var pinnedRef = { time: null, speed: null, temp: null, ph: null };
+  function updatePinBtn() {
+    var hasPin = !!pinnedRef[state.chartMode];
+    els.pinChartBtn.textContent = hasPin ? '🗑️ مسح المرجع' : '📌 تثبيت مرجع';
+    els.pinChartBtn.classList.toggle('pinned', hasPin);
+  }
+
+  function renderChart(currentS, kin, activeEnzymes) {
+    var eCnt = typeof activeEnzymes === 'number' ? activeEnzymes : state.enzymes;
+    var sForCurve = currentS > 0 ? currentS : state.initialSubstrates;
+    var ds0 = speedChartObj.data.datasets[0];
+    var ds1 = speedChartObj.data.datasets[1];
+    var ds2 = speedChartObj.data.datasets[2];
+    var ds3 = speedChartObj.data.datasets[3];
+    var ds4 = speedChartObj.data.datasets[4];
+    var ds5 = speedChartObj.data.datasets[5];
+
+    els.timeFocusBar.style.display = state.chartMode === 'time' ? 'flex' : 'none';
+    if (state.chartMode === 'time') {
+      var cf = state.timeCurveFocus;
+      ds0.label = 'الركيزة [S]';
+      ds0.borderColor = '#10b981';
+      ds0.backgroundColor = 'rgba(16, 185, 129, 0.14)';
+      ds0.data = timeSeries.sData;
+      ds0.pointRadius = 0; ds0.showLine = true; ds0.fill = true;
+      ds0.hidden = (cf !== 'all' && cf !== 's');
+
+      ds1.label = 'الناتج [P]';
+      ds1.borderColor = '#c084fc';
+      ds1.backgroundColor = 'rgba(192, 132, 252, 0.12)';
+      ds1.data = timeSeries.pData;
+      ds1.pointRadius = 0; ds1.showLine = true; ds1.fill = true;
+      ds1.hidden = (cf !== 'all' && cf !== 'p');
+
+      ds2.label = 'المعقد [ES]';
+      ds2.borderColor = '#f59e0b';
+      ds2.borderDash = [];
+      ds2.borderWidth = 2.2;
+      ds2.data = timeSeries.esData;
+      ds2.hidden = (cf !== 'all' && cf !== 'es');
+
+      ds5.label = 'الإنزيم الحر [E]';
+      ds5.data = timeSeries.freeEData;
+      ds5.hidden = (cf !== 'all' && cf !== 'freeE');
+
+      if (pinnedRef.time) {
+        if (cf === 'freeE') {
+          ds3.label = 'مرجع [E] الحر'; ds3.data = pinnedRef.time.freeEData; ds3.hidden = false;
+          ds4.hidden = true;
+        } else if (cf === 'es') {
+          ds3.label = 'مرجع [ES]'; ds3.data = pinnedRef.time.esData; ds3.hidden = false;
+          ds4.hidden = true;
+        } else {
+          ds3.label = 'مرجع [S]'; ds3.data = pinnedRef.time.sData; ds3.hidden = (cf !== 'all' && cf !== 's');
+          ds4.label = 'مرجع [P]'; ds4.data = pinnedRef.time.pData; ds4.hidden = (cf !== 'all' && cf !== 'p');
+        }
+      } else {
+        ds3.hidden = true; ds4.hidden = true;
+      }
+      speedChartObj.options.scales.x.min = 0;
+      delete speedChartObj.options.scales.x.max;
+      speedChartObj.options.scales.x.title.text = 'الزمن (ثانية)';
+      speedChartObj.options.scales.y.title.text = 'الكمية';
+      if (cf === 'freeE' || cf === 'es') {
+        speedChartObj.options.scales.y.suggestedMax = Math.max(2, state.enzymes + 1);
+      } else if (cf === 's') {
+        speedChartObj.options.scales.y.suggestedMax = Math.max(10, state.initialSubstrates);
+      } else {
+        speedChartObj.options.scales.y.suggestedMax = Math.max(30, state.initialSubstrates * (state.reactionType === 'break' ? 2 : 1));
+      }
+    } else if (state.chartMode === 'speed') {
+      ds0.hidden = false;
+      ds1.hidden = true;
+      ds0.label = 'السرعة Vi([S])';
+      ds0.borderColor = '#38bdf8';
+      ds0.backgroundColor = 'rgba(56, 189, 248, 0.14)';
+      ds0.data = speedSeries;
+      ds0.pointRadius = 2; ds0.showLine = true; ds0.fill = true;
+
+      ds2.label = 'Vmax النظرية';
+      ds2.borderColor = '#f59e0b'; ds2.borderDash = [6, 5]; ds2.borderWidth = 1.8;
+      ds2.data = [{ x: 0, y: Number(kin.vmax.toFixed(2)) }, { x: state.initialSubstrates, y: Number(kin.vmax.toFixed(2)) }];
+      ds2.hidden = false;
+
+      if (pinnedRef.speed) {
+        ds3.label = pinnedRef.speed.label; ds3.data = pinnedRef.speed.data; ds3.hidden = false;
+      } else { ds3.hidden = true; }
+      ds4.hidden = true;
+
+      speedChartObj.options.scales.x.min = 0;
+      speedChartObj.options.scales.x.max = Math.max(24, state.initialSubstrates);
+      ds5.hidden = true;
+      speedChartObj.options.scales.x.title.text = 'تركيز الركيزة [S]';
+      speedChartObj.options.scales.y.title.text = 'السرعة Vi';
+      speedChartObj.options.scales.y.suggestedMax = Math.max(4, Math.ceil(state.enzymes * 1.15));
+    } else if (state.chartMode === 'temp') {
+      ds0.hidden = false;
+      ds1.hidden = false;
+      ds0.label = 'السرعة Vi(T)';
+      ds0.borderColor = '#f97316';
+      ds0.backgroundColor = 'rgba(249, 115, 22, 0.14)';
+      ds0.data = tPoints.map(function (t) {
+        return { x: t, y: Number(computeKinetics(state.enzymes, sForCurve, t, state.ph, state.optPh, state.inhibitorMode, state.inhibitorCount).vi.toFixed(2)) };
+      });
+      ds0.pointRadius = 0; ds0.showLine = true; ds0.fill = true;
+
+      ds1.label = 'الحرارة الحالية';
+      ds1.borderColor = '#10b981'; ds1.backgroundColor = '#10b981';
+      ds1.data = [{ x: state.temp, y: Number(kin.vi.toFixed(2)) }];
+      ds1.pointRadius = 6; ds1.showLine = false; ds1.fill = false;
+
+      var maxTempY = Math.max(1, Number(computeKinetics(state.enzymes, sForCurve, 37, state.ph, state.optPh, state.inhibitorMode, state.inhibitorCount).vi.toFixed(2)));
+      ds2.label = 'عتبة التخرّب (55°C)';
+      ds2.borderColor = '#f43f5e'; ds2.borderDash = [5, 5]; ds2.borderWidth = 1.8;
+      ds2.data = [{ x: 55, y: 0 }, { x: 55, y: maxTempY }];
+      ds2.hidden = false;
+
+      if (pinnedRef.temp) {
+        ds3.label = pinnedRef.temp.label; ds3.data = pinnedRef.temp.data; ds3.hidden = false;
+      } else { ds3.hidden = true; }
+      ds4.hidden = true;
+
+      speedChartObj.options.scales.x.min = 0;
+      speedChartObj.options.scales.x.max = 70;
+      ds5.hidden = true;
+      speedChartObj.options.scales.x.title.text = 'درجة الحرارة (°C)';
+      speedChartObj.options.scales.y.title.text = 'السرعة Vi';
+      speedChartObj.options.scales.y.suggestedMax = Math.max(4, Math.ceil(state.enzymes * 1.15));
+    } else {
+      ds0.hidden = false;
+      ds1.hidden = false;
+      ds0.label = 'السرعة Vi(pH)';
+      ds0.borderColor = '#a855f7';
+      ds0.backgroundColor = 'rgba(168, 85, 247, 0.14)';
+      ds0.data = phPoints.map(function (p) {
+        return { x: p, y: Number(computeKinetics(state.enzymes, sForCurve, state.temp, p, state.optPh, state.inhibitorMode, state.inhibitorCount).vi.toFixed(2)) };
+      });
+      ds0.pointRadius = 0; ds0.showLine = true; ds0.fill = true;
+
+      ds1.label = 'الـ pH الحالي';
+      ds1.borderColor = '#10b981'; ds1.backgroundColor = '#10b981';
+      ds1.data = [{ x: state.ph, y: Number(kin.vi.toFixed(2)) }];
+      ds1.pointRadius = 6; ds1.showLine = false; ds1.fill = false;
+
+      var maxPhY = Math.max(1, Number(computeKinetics(state.enzymes, sForCurve, state.temp, state.optPh, state.optPh, state.inhibitorMode, state.inhibitorCount).vi.toFixed(2)));
+      ds2.label = 'pH الأمثل (' + state.optPh + ')';
+      ds2.borderColor = '#f59e0b'; ds2.borderDash = [5, 5]; ds2.borderWidth = 1.8;
+      ds2.data = [{ x: state.optPh, y: 0 }, { x: state.optPh, y: maxPhY }];
+      ds2.hidden = false;
+
+      if (pinnedRef.ph) {
+        ds3.label = pinnedRef.ph.label; ds3.data = pinnedRef.ph.data; ds3.hidden = false;
+      } else { ds3.hidden = true; }
+      ds4.hidden = true;
+
+      speedChartObj.options.scales.x.min = 1;
+      speedChartObj.options.scales.x.max = 12;
+      ds5.hidden = true;
+      speedChartObj.options.scales.x.title.text = 'درجة الحموضة (pH)';
+      speedChartObj.options.scales.y.title.text = 'السرعة Vi';
+      speedChartObj.options.scales.y.suggestedMax = Math.max(4, Math.ceil(state.enzymes * 1.15));
+    }
+    speedChartObj.update();
+  }
+
+  // --- Three.js 3D Cylindrical Beaker Tank ---
+  var TANK_R = 6.2, TANK_H = 8.4;
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(45, els.tankWrap.clientWidth / els.tankWrap.clientHeight, 0.1, 100);
+  var renderer = new THREE.WebGLRenderer({ canvas: els.tankCanvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(els.tankWrap.clientWidth, els.tankWrap.clientHeight);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+  var dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
+  dirLight.position.set(10, 14, 12);
+  scene.add(dirLight);
+  var rimLight = new THREE.PointLight(0x38bdf8, 0.75, 35);
+  rimLight.position.set(-9, -4, -8);
+  scene.add(rimLight);
+
+  var cylGeo = new THREE.CylinderGeometry(TANK_R, TANK_R, TANK_H, 40, 1, true);
+  var cylMat = new THREE.MeshPhysicalMaterial({
+    color: 0x38bdf8, transparent: true, opacity: 0.08, roughness: 0.12,
+    side: THREE.DoubleSide, depthWrite: false
+  });
+  scene.add(new THREE.Mesh(cylGeo, cylMat));
+
+  var baseGeo = new THREE.CylinderGeometry(TANK_R + 0.15, TANK_R + 0.25, 0.28, 40);
+  var baseMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.5 });
+  var baseMesh = new THREE.Mesh(baseGeo, baseMat);
+  baseMesh.position.y = -TANK_H / 2 - 0.14;
+  scene.add(baseMesh);
+
+  var rimGeo = new THREE.TorusGeometry(TANK_R, 0.09, 12, 48);
+  var rimMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.35 });
+  var topRim = new THREE.Mesh(rimGeo, rimMat);
+  topRim.rotation.x = Math.PI / 2; topRim.position.y = TANK_H / 2; scene.add(topRim);
+  var botRim = new THREE.Mesh(rimGeo, rimMat);
+  botRim.rotation.x = Math.PI / 2; botRim.position.y = -TANK_H / 2; scene.add(botRim);
+
+  var bubbleGeo = new THREE.SphereGeometry(0.07, 8, 8);
+  var bubbleMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.32 });
+  var bubbles = [];
+  for (var b = 0; b < 22; b++) {
+    var bm = new THREE.Mesh(bubbleGeo, bubbleMat);
+    var ang = Math.random() * Math.PI * 2, rad = Math.random() * (TANK_R - 0.6);
+    bm.position.set(Math.cos(ang) * rad, (Math.random() - 0.5) * (TANK_H - 0.6), Math.sin(ang) * rad);
+    scene.add(bm);
+    bubbles.push({ mesh: bm, speed: 0.012 + Math.random() * 0.02 });
+  }
+
+  var camYaw = 0.4, camPitch = 0.28, camDist = 18.5;
+  var camTarget = new THREE.Vector3(0, 0, 0);
+  var focusedEnzyme = null;
+  var raycaster = new THREE.Raycaster();
+  var pointerVec = new THREE.Vector2();
+
+  function setFocusedEnzyme(enz) {
+    focusedEnzyme = enz || null;
+    els.unfocusBtn.style.display = focusedEnzyme ? 'inline-flex' : 'none';
+    if (focusedEnzyme) {
+      camDist = 5.2;
+    } else {
+      camDist = 18.5;
+      camTarget.set(0, 0, 0);
+    }
+    updateCamera();
+  }
+
+  function updateCamera() {
+    camPitch = Math.max(-1.05, Math.min(1.05, camPitch));
+    var minDist = focusedEnzyme ? 3.5 : 11;
+    camDist = Math.max(minDist, Math.min(32, camDist));
+    camera.position.x = camTarget.x + camDist * Math.cos(camPitch) * Math.sin(camYaw);
+    camera.position.y = camTarget.y + camDist * Math.sin(camPitch);
+    camera.position.z = camTarget.z + camDist * Math.cos(camPitch) * Math.cos(camYaw);
+    camera.lookAt(camTarget);
+  }
+  updateCamera();
+
+  var dragging = false, downPX = 0, downPY = 0, lastPX = 0, lastPY = 0;
+  els.tankCanvas.addEventListener('pointerdown', function (e) {
+    dragging = true; downPX = e.clientX; downPY = e.clientY; lastPX = e.clientX; lastPY = e.clientY;
+    try { els.tankCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  els.tankCanvas.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    camYaw -= (e.clientX - lastPX) * 0.008; camPitch += (e.clientY - lastPY) * 0.006;
+    lastPX = e.clientX; lastPY = e.clientY; updateCamera();
+  });
+  els.tankCanvas.addEventListener('pointerup', function (e) {
+    var moved = Math.hypot(e.clientX - downPX, e.clientY - downPY);
+    dragging = false;
+    if (moved < 6) {
+      var rect = els.tankCanvas.getBoundingClientRect();
+      pointerVec.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerVec.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerVec, camera);
+      var enzymeMeshes = enzymeEntities.map(function (en) { return en.mesh; });
+      var hits = raycaster.intersectObjects(enzymeMeshes, true);
+      if (hits.length > 0) {
+        var hitObj = hits[0].object;
+        while (hitObj.parent && enzymeMeshes.indexOf(hitObj) === -1) hitObj = hitObj.parent;
+        var idx = enzymeMeshes.indexOf(hitObj);
+        if (idx !== -1) setFocusedEnzyme(enzymeEntities[idx]);
+      } else if (focusedEnzyme) {
+        setFocusedEnzyme(null);
+      }
+    }
+  });
+  els.tankCanvas.addEventListener('pointercancel', function () { dragging = false; });
+  els.tankCanvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); camDist += e.deltaY * 0.015; updateCamera();
+  }, { passive: false });
+
+  els.unfocusBtn.addEventListener('click', function () { setFocusedEnzyme(null); });
+  document.getElementById('camIn').addEventListener('click', function () { camDist -= 2.2; updateCamera(); });
+  document.getElementById('camOut').addEventListener('click', function () { camDist += 2.2; updateCamera(); });
+  document.getElementById('camReset').addEventListener('click', function () { camYaw = 0.4; camPitch = 0.28; setFocusedEnzyme(null); });
+
+  var cArcRadius = 0.46, cTubeRadius = 0.29, cArcAngle = Math.PI * 1.46;
+  var enzymeArcGeo = new THREE.TorusGeometry(cArcRadius, cTubeRadius, 18, 30, cArcAngle);
+  var capGeo = new THREE.SphereGeometry(cTubeRadius, 16, 14);
+  var ribbonGeo = new THREE.TorusGeometry(cArcRadius + cTubeRadius * 0.72, 0.045, 8, 24, cArcAngle * 0.85);
+  var residueGeo = new THREE.SphereGeometry(0.11, 12, 10);
+
+  var subPartGeo = new THREE.SphereGeometry(0.21, 14, 12);
+  var bondGeo = new THREE.CylinderGeometry(0.065, 0.065, 0.34, 10);
+  var nonSpecGeo = new THREE.OctahedronGeometry(0.28, 0);
+  var compInhGeo = new THREE.ConeGeometry(0.22, 0.52, 12);
+  var nonCompInhGeo = new THREE.BoxGeometry(0.36, 0.36, 0.36);
+
+  var subMat1 = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x064e3b, emissiveIntensity: 0.35, roughness: 0.28 });
+  var subMat2 = new THREE.MeshStandardMaterial({ color: 0x06b6d4, emissive: 0x155e75, emissiveIntensity: 0.38, roughness: 0.28 });
+  var subBondMat = new THREE.MeshStandardMaterial({ color: 0xa7f3d0, emissive: 0x059669, emissiveIntensity: 0.3 });
+  var nonSpecMat = new THREE.MeshStandardMaterial({ color: 0x60a5fa, emissive: 0x1e3a8a, emissiveIntensity: 0.35, roughness: 0.3 });
+  var prodMat1 = new THREE.MeshStandardMaterial({ color: 0xc084fc, emissive: 0x581c87, emissiveIntensity: 0.35, roughness: 0.28 });
+  var prodMat2 = new THREE.MeshStandardMaterial({ color: 0xe879f9, emissive: 0x701a75, emissiveIntensity: 0.35, roughness: 0.28 });
+  var prodBondMat = new THREE.MeshStandardMaterial({ color: 0xf3e8ff, emissive: 0x9333ea, emissiveIntensity: 0.3 });
+  var compInhMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0x881337, emissiveIntensity: 0.4, roughness: 0.3 });
+  var nonCompInhMat = new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0x7c2d12, emissiveIntensity: 0.4, roughness: 0.3 });
+
+  var enzymeEntities = [], substrateEntities = [], productEntities = [], inhibitorEntities = [], nonSpecEntities = [];
+
+  function randInTank(margin) {
+    var ang = Math.random() * Math.PI * 2;
+    var r = Math.sqrt(Math.random()) * (TANK_R - margin);
+    var y = (Math.random() - 0.5) * (TANK_H - margin * 2);
+    return new THREE.Vector3(Math.cos(ang) * r, y, Math.sin(ang) * r);
+  }
+  function randRange(a, b) { return a + Math.random() * (b - a); }
+
+  function createEnzymeEntity() {
+    var group = new THREE.Group();
+    var bodyMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3, metalness: 0.15 });
+    var ribbonMat = new THREE.MeshStandardMaterial({ color: 0x7dd3fc, roughness: 0.35, metalness: 0.25 });
+    var resMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x92400e, emissiveIntensity: 0.45, roughness: 0.2 });
+
+    var startAngle = (Math.PI * 2 - cArcAngle) / 2;
+    var arcMesh = new THREE.Mesh(enzymeArcGeo, bodyMat);
+    arcMesh.rotation.z = startAngle;
+    group.add(arcMesh);
+
+    var endAngle = startAngle + cArcAngle;
+    var cap1 = new THREE.Mesh(capGeo, bodyMat);
+    cap1.position.set(Math.cos(startAngle) * cArcRadius, Math.sin(startAngle) * cArcRadius, 0);
+    group.add(cap1);
+
+    var cap2 = new THREE.Mesh(capGeo, bodyMat);
+    cap2.position.set(Math.cos(endAngle) * cArcRadius, Math.sin(endAngle) * cArcRadius, 0);
+    group.add(cap2);
+
+    var ribbon = new THREE.Mesh(ribbonGeo, ribbonMat);
+    ribbon.rotation.z = startAngle + 0.22;
+    group.add(ribbon);
+
+    var resTop = new THREE.Mesh(residueGeo, resMat); resTop.position.set(0.28, 0.22, 0.08);
+    var resMid = new THREE.Mesh(residueGeo, resMat); resMid.position.set(-0.08, 0, -0.06);
+    var resBot = new THREE.Mesh(residueGeo, resMat); resBot.position.set(0.28, -0.22, 0.08);
+    group.add(resTop); group.add(resMid); group.add(resBot);
+
+    var bondLineMat = new THREE.LineDashedMaterial({ color: 0xfef08a, dashSize: 0.07, gapSize: 0.05, transparent: true, opacity: 0.9 });
+    var bondPts = [
+      new THREE.Vector3(0.28, 0.16, 0.06), new THREE.Vector3(0.28, 0, 0),
+      new THREE.Vector3(-0.08, 0, -0.06), new THREE.Vector3(0.28, 0, 0),
+      new THREE.Vector3(0.28, -0.16, 0.06), new THREE.Vector3(0.28, 0, 0)
+    ];
+    var bondLineGeo = new THREE.BufferGeometry().setFromPoints(bondPts);
+    var bondLines = new THREE.LineSegments(bondLineGeo, bondLineMat);
+    bondLines.computeLineDistances();
+    bondLines.visible = false;
+    group.add(bondLines);
+
+    group.position.copy(randInTank(1.1));
+    scene.add(group);
+    return {
+      mesh: group, resTop: resTop, resMid: resMid, resBot: resBot,
+      bondLines: bondLines, bondLineMat: bondLineMat,
+      bodyMat: bodyMat, resMat: resMat,
+      vel: new THREE.Vector3(randRange(-0.025, 0.025), randRange(-0.025, 0.025), randRange(-0.025, 0.025)),
+      rotVel: new THREE.Vector3(randRange(-0.012, 0.012), randRange(-0.016, 0.016), randRange(-0.012, 0.012)),
+      busyTimer: 0, dockedSubs: [], blockedTimer: 0, dockedInh: null, allostericBlocked: false,
+      permanentlyDenatured: state.temp >= 55 || Math.abs(state.ph - state.optPh) >= 4.2,
+      denatureReason: state.temp >= 55 ? 'temp' : (Math.abs(state.ph - state.optPh) >= 4.2 ? 'ph' : null)
+    };
+  }
+
+  function createSubstrateEntity(isMonomer, subType) {
+    var group = new THREE.Group();
+    if (isMonomer) {
+      group.add(new THREE.Mesh(subPartGeo, subType === 'S2' ? subMat2 : subMat1));
+    } else {
+      var p1 = new THREE.Mesh(subPartGeo, subMat1); p1.position.set(0, 0.17, 0);
+      var p2 = new THREE.Mesh(subPartGeo, subMat2); p2.position.set(0, -0.17, 0);
+      group.add(p1); group.add(p2); group.add(new THREE.Mesh(bondGeo, subBondMat));
+    }
+    group.position.copy(randInTank(0.6));
+    scene.add(group);
+    return {
+      mesh: group,
+      subType: subType || 'S',
+      vel: new THREE.Vector3(randRange(-0.055, 0.055), randRange(-0.055, 0.055), randRange(-0.055, 0.055)),
+      dockedTo: null
+    };
+  }
+
+  function createNonSpecEntity() {
+    var mesh = new THREE.Mesh(nonSpecGeo, nonSpecMat);
+    mesh.position.copy(randInTank(0.6));
+    scene.add(mesh);
+    return {
+      mesh: mesh,
+      vel: new THREE.Vector3(randRange(-0.05, 0.05), randRange(-0.05, 0.05), randRange(-0.05, 0.05))
+    };
+  }
+
+  function spawnCleavedProducts(pos) {
+    var mats = [prodMat1, prodMat2];
+    for (var idx = 0; idx < 2; idx++) {
+      var mesh = new THREE.Mesh(subPartGeo, mats[idx]);
+      mesh.position.copy(pos).add(new THREE.Vector3(randRange(-0.18, 0.18), idx === 0 ? 0.2 : -0.2, randRange(-0.18, 0.18)));
+      scene.add(mesh);
+      productEntities.push({
+        mesh: mesh,
+        vel: new THREE.Vector3(randRange(-0.045, 0.045), randRange(-0.045, 0.045), randRange(-0.045, 0.045))
+      });
+    }
+  }
+
+  function spawnBuiltProduct(pos) {
+    var group = new THREE.Group();
+    var p1 = new THREE.Mesh(subPartGeo, prodMat1); p1.position.set(0, 0.17, 0);
+    var p2 = new THREE.Mesh(subPartGeo, prodMat2); p2.position.set(0, -0.17, 0);
+    group.add(p1); group.add(p2); group.add(new THREE.Mesh(bondGeo, prodBondMat));
+    group.position.copy(pos);
+    scene.add(group);
+    productEntities.push({
+      mesh: group,
+      vel: new THREE.Vector3(randRange(-0.042, 0.042), randRange(-0.042, 0.042), randRange(-0.042, 0.042))
+    });
+  }
+
+  function createInhibitorEntity(mode) {
+    var isNonComp = mode === 'noncompetitive';
+    var mesh = new THREE.Mesh(isNonComp ? nonCompInhGeo : compInhGeo, isNonComp ? nonCompInhMat : compInhMat);
+    mesh.position.copy(randInTank(0.6));
+    scene.add(mesh);
+    return {
+      mesh: mesh, mode: mode,
+      vel: new THREE.Vector3(randRange(-0.045, 0.045), randRange(-0.045, 0.045), randRange(-0.045, 0.045)),
+      dockedTo: null
+    };
+  }
+
+  function bounceInCylinder(pos, vel, margin) {
+    var maxR = TANK_R - margin;
+    var r = Math.sqrt(pos.x * pos.x + pos.z * pos.z);
+    if (r > maxR) {
+      var nx = pos.x / r, nz = pos.z / r;
+      pos.x = nx * maxR; pos.z = nz * maxR;
+      var dot = vel.x * nx + vel.z * nz;
+      if (dot > 0) { vel.x -= 2 * dot * nx; vel.z -= 2 * dot * nz; }
+    }
+    var hy = TANK_H / 2 - margin;
+    if (pos.y > hy) { pos.y = hy; vel.y *= -1; }
+    else if (pos.y < -hy) { pos.y = -hy; vel.y *= -1; }
+  }
+
+  function syncEnzymes() {
+    while (enzymeEntities.length < state.enzymes) enzymeEntities.push(createEnzymeEntity());
+    while (enzymeEntities.length > state.enzymes) {
+      var remE = enzymeEntities.pop();
+      for (var d = 0; d < remE.dockedSubs.length; d++) remE.dockedSubs[d].dockedTo = null;
+      if (remE.dockedInh) remE.dockedInh.dockedTo = null;
+      if (focusedEnzyme === remE) setFocusedEnzyme(null);
+      scene.remove(remE.mesh);
+      if (remE.bondLines && remE.bondLines.geometry) remE.bondLines.geometry.dispose();
+      if (remE.bodyMat) remE.bodyMat.dispose();
+      if (remE.resMat) remE.resMat.dispose();
+      if (remE.bondLineMat) remE.bondLineMat.dispose();
+    }
+  }
+
+  function syncInhibitors() {
+    for (var e = 0; e < enzymeEntities.length; e++) {
+      if (enzymeEntities[e].dockedInh) {
+        enzymeEntities[e].dockedInh = null; enzymeEntities[e].blockedTimer = 0; enzymeEntities[e].allostericBlocked = false;
+      }
+    }
+    for (var i = 0; i < inhibitorEntities.length; i++) scene.remove(inhibitorEntities[i].mesh);
+    inhibitorEntities = [];
+    if (state.inhibitorMode !== 'none') {
+      var target = state.inhibitorCount;
+      for (var k = 0; k < target; k++) {
+        var inhObj = createInhibitorEntity(state.inhibitorMode);
+        for (var itries = 0; itries < 12; itries++) {
+          var inhTooClose = false;
+          for (var iei = 0; iei < enzymeEntities.length; iei++) {
+            if (inhObj.mesh.position.distanceTo(enzymeEntities[iei].mesh.position) < 1.75) { inhTooClose = true; break; }
+          }
+          if (!inhTooClose) break;
+          inhObj.mesh.position.copy(randInTank(0.6));
+        }
+        inhibitorEntities.push(inhObj);
+      }
+    }
+  }
+
+  function syncNonSpecific() {
+    for (var i = 0; i < nonSpecEntities.length; i++) scene.remove(nonSpecEntities[i].mesh);
+    nonSpecEntities = [];
+    if (state.nonSpecific) {
+      for (var k = 0; k < 20; k++) nonSpecEntities.push(createNonSpecEntity());
+    }
+  }
+
+  function resetReaction() {
+    var isExtPh = Math.abs(state.ph - state.optPh) >= 4.2;
+    state.anyDenatured = state.temp >= 55 || isExtPh;
+    for (var i = 0; i < enzymeEntities.length; i++) {
+      enzymeEntities[i].busyTimer = 0; enzymeEntities[i].dockedSubs = [];
+      enzymeEntities[i].blockedTimer = 0; enzymeEntities[i].dockedInh = null; enzymeEntities[i].allostericBlocked = false;
+      enzymeEntities[i].permanentlyDenatured = state.temp >= 55 || isExtPh;
+      enzymeEntities[i].denatureReason = state.temp >= 55 ? 'temp' : (isExtPh ? 'ph' : null);
+    }
+    for (var s = 0; s < substrateEntities.length; s++) scene.remove(substrateEntities[s].mesh);
+    substrateEntities = [];
+    for (var p = 0; p < productEntities.length; p++) scene.remove(productEntities[p].mesh);
+    productEntities = [];
+    reactionEvents = [];
+
+    syncEnzymes();
+    var isMonomer = state.reactionType === 'build';
+    for (var k = 0; k < state.initialSubstrates; k++) {
+      var sType = isMonomer ? (k % 2 === 0 ? 'S1' : 'S2') : 'S';
+      var subObj = createSubstrateEntity(isMonomer, sType);
+      for (var tries = 0; tries < 15; tries++) {
+        var tooClose = false;
+        for (var ei = 0; ei < enzymeEntities.length; ei++) {
+          if (subObj.mesh.position.distanceTo(enzymeEntities[ei].mesh.position) < 1.85) {
+            tooClose = true; break;
+          }
+        }
+        if (!tooClose) break;
+        subObj.mesh.position.copy(randInTank(0.6));
+      }
+      substrateEntities.push(subObj);
+    }
+    state.productsCount = 0;
+    state.elapsedSec = 0;
+    chartSampleAccum = 0;
+    timeSeries.sData = [{ x: 0, y: state.initialSubstrates }];
+    timeSeries.pData = [{ x: 0, y: 0 }];
+    timeSeries.esData = [{ x: 0, y: 0 }];
+    timeSeries.freeEData = [{ x: 0, y: (state.temp >= 55 || isExtPh) ? 0 : state.enzymes }];
+    timeSeries.plateauTicks = 0;
+    speedSeries = [];
+    syncInhibitors();
+    syncNonSpecific();
+    updateUI();
+  }
+
+  function getActiveCounts() {
+    var activeES = 0, denaturedCount = 0, phDenaturedCount = 0, blockedCount = 0, s1Count = 0, s2Count = 0;
+    for (var i = 0; i < enzymeEntities.length; i++) {
+      if (enzymeEntities[i].busyTimer > 0) activeES++;
+      if (enzymeEntities[i].blockedTimer > 0) blockedCount++;
+      if (enzymeEntities[i].permanentlyDenatured) {
+        denaturedCount++;
+        if (enzymeEntities[i].denatureReason === 'ph') phDenaturedCount++;
+      }
+    }
+    for (var j = 0; j < substrateEntities.length; j++) {
+      if (substrateEntities[j].subType === 'S1') s1Count++;
+      else if (substrateEntities[j].subType === 'S2') s2Count++;
+    }
+    var freeS = 0;
+    for (var j2 = 0; j2 < substrateEntities.length; j2++) {
+      if (!substrateEntities[j2].dockedTo) freeS++;
+    }
+    var freeE = Math.max(0, enzymeEntities.length - denaturedCount - activeES - blockedCount);
+    return { activeES: activeES, freeE: freeE, freeS: freeS, totalRemainingS: substrateEntities.length, denaturedCount: denaturedCount, phDenaturedCount: phDenaturedCount, s1Count: s1Count, s2Count: s2Count };
+  }
+
+  function updateUI() {
+    els.eVal.textContent = state.enzymes;
+    els.sVal.textContent = state.initialSubstrates;
+    els.tVal.textContent = state.temp + ' °C';
+    els.inhVal.textContent = state.inhibitorCount;
+
+    var counts = getActiveCounts();
+    var hasPairs = state.reactionType === 'build' ? (counts.s1Count > 0 && counts.s2Count > 0) : (counts.totalRemainingS >= 1);
+    var effectiveS = hasPairs ? counts.freeS : 0;
+    var activeEnzymes = Math.max(0, enzymeEntities.length - counts.denaturedCount);
+    var allThermallyDenatured = counts.denaturedCount === enzymeEntities.length && enzymeEntities.length > 0;
+    var kin = computeKinetics(activeEnzymes, effectiveS, state.temp, state.ph, state.optPh, state.inhibitorMode, state.inhibitorCount);
+
+    var phGap = state.ph - state.optPh;
+    var phTag = Math.abs(phGap) <= 0.5 ? ' (مثالي)'
+      : kin.act.phDenatured ? (phGap < 0 ? ' (حمضي متطرف)' : ' (قاعدي متطرف)')
+      : (phGap < 0 ? ' (أقل من الأمثل)' : ' (أعلى من الأمثل)');
+    els.phVal.textContent = state.ph.toFixed(1) + phTag;
+
+    var measuredVi = (allThermallyDenatured || kin.act.phDenatured || (effectiveS === 0 && counts.activeES === 0)) ? 0 : getMeasuredVelocity();
+    els.viVal.textContent = measuredVi.toFixed(2) + ' تفاعل/ث';
+    var maxPossible = Math.max(1, state.enzymes);
+    els.viBar.style.width = Math.min(100, (measuredVi / maxPossible) * 100) + '%';
+
+    var satPct = enzymeEntities.length > 0 ? (counts.activeES / enzymeEntities.length) * 100 : 0;
+    els.satVal.textContent = Math.round(satPct) + '%';
+    els.satBar.style.width = Math.min(100, satPct) + '%';
+    els.vmaxText.textContent = 'Vmax النظرية: ' + kin.vmax.toFixed(2) + ' تفاعل/ث';
+
+    els.esVal.textContent = counts.freeS + ' / ' + counts.activeES;
+    els.prodVal.textContent = state.productsCount;
+
+    if (effectiveS === 0 && counts.activeES === 0) {
+      els.stateDot.className = 'dot done';
+      els.stateText.textContent = 'انتهى التفاعل: نفدت الركائز';
+      els.bioNote.textContent = 'اكتمل التفاعل وبقيت النواتج في الحوض، بينما بقيت الإنزيمات سليمة قابلة لإعادة الاستخدام.';
+    } else if (allThermallyDenatured) {
+      els.stateDot.className = 'dot danger';
+      if (counts.phDenaturedCount > 0 && state.temp < 55) {
+        els.stateText.textContent = 'تخرّب غير عكوس بسبب تطرف الـ pH';
+        els.bioNote.textContent = 'درجة الـ pH المتطرفة أفسدت البنية الفراغية للإنزيم بشكل غير عكوس؛ حتى لو أعدت الـ pH للأمثل لن يعود للعمل إلا بإعادة التجربة.';
+      } else {
+        els.stateText.textContent = 'تخرّب حراري غير عكوس (≥ 55°C)';
+        els.bioNote.textContent = 'تخرّبت البنية الفراغية للموقع الفعال بشكل غير عكوس؛ حتى لو خفّضت الحرارة الآن لن تعود الإنزيمات للعمل إلا بإعادة التجربة.';
+      }
+    } else if (kin.act.coldSlow) {
+      els.stateDot.className = 'dot warn';
+      els.stateText.textContent = 'تثبيط حراري عكوس (برودة)';
+      els.bioNote.textContent = 'البرودة تبطئ حركة الجزيئات وتصادماتها دون تخريب البنية؛ ارفع الحرارة إلى 37°C ليستعيد النشاط.';
+    } else if (state.inhibitorMode === 'competitive') {
+      els.stateDot.className = 'dot warn';
+      els.stateText.textContent = 'تثبيط تنافسي نشط';
+      els.bioNote.textContent = 'المثبط التنافسي يغلق فتحة الموقع الفعال؛ تزداد فرص تغلب الركيزة عند رفع [S].';
+    } else if (state.inhibitorMode === 'noncompetitive') {
+      els.stateDot.className = 'dot warn';
+      els.stateText.textContent = 'تثبيط لاتنافسي نشط';
+      els.bioNote.textContent = 'المثبط اللاتنافسي يرتبط بالموقع التنظيمي للإنزيم الحر (E) أو المعقد (ES) ليشكّل معقدًا غير فعّال (ESI) وتنخفض Vmax.';
+    } else {
+      els.stateDot.className = 'dot';
+      els.stateText.textContent = state.reactionType === 'break' ? 'تحفيز نشط (تفكيك)' : 'تحفيز نشط (تركيب)';
+      els.bioNote.textContent = state.nonSpecific
+        ? 'الركيزة غير النوعية (المثلثات الزرقاء) تصطدم بالإنزيم وترتد دون أن ترتبط لإثبات النوعية المزدوجة.'
+        : 'ترتبط الركيزة فقط عند ملامسة فتحة الموقع الفعال الأمامية، وترتد عند ملامسة ظهر البروتين.';
+    }
+
+    renderChart(effectiveS, kin, activeEnzymes);
+  }
+
+  function setActiveInhBtn(mode) {
+    els.inhNoneBtn.className = 'seg-btn' + (mode === 'none' ? ' active' : '');
+    els.inhCompBtn.className = 'seg-btn' + (mode === 'competitive' ? ' active-rose' : '');
+    els.inhNonCompBtn.className = 'seg-btn' + (mode === 'noncompetitive' ? ' active-amber' : '');
+    els.inhSliderRow.style.display = mode === 'none' ? 'none' : 'block';
+  }
+  function setActiveOptPhBtn(ph) {
+    els.optPh2Btn.className = 'seg-btn' + (ph === 2 ? ' active' : '');
+    els.optPh7Btn.className = 'seg-btn' + (ph === 7 ? ' active' : '');
+    els.optPh8Btn.className = 'seg-btn' + (ph === 8.5 ? ' active' : '');
+  }
+
+  els.rxBreakBtn.addEventListener('click', function () {
+    state.reactionType = 'break'; els.rxBreakBtn.classList.add('active'); els.rxBuildBtn.classList.remove('active');
+    pinnedRef.time = null; updatePinBtn(); resetReaction();
+  });
+  els.rxBuildBtn.addEventListener('click', function () {
+    state.reactionType = 'build'; els.rxBuildBtn.classList.add('active'); els.rxBreakBtn.classList.remove('active');
+    pinnedRef.time = null; updatePinBtn(); resetReaction();
+  });
+  function selectOptPh(phVal) {
+    state.optPh = phVal;
+    state.ph = phVal;
+    els.phSlider.value = phVal;
+    setActiveOptPhBtn(phVal);
+    resetReaction();
+  }
+  els.optPh2Btn.addEventListener('click', function () { selectOptPh(2); });
+  els.optPh7Btn.addEventListener('click', function () { selectOptPh(7); });
+  els.optPh8Btn.addEventListener('click', function () { selectOptPh(8.5); });
+
+  els.inhNoneBtn.addEventListener('click', function () { state.inhibitorMode = 'none'; setActiveInhBtn('none'); syncInhibitors(); speedSeries = []; updateUI(); });
+  els.inhCompBtn.addEventListener('click', function () { state.inhibitorMode = 'competitive'; setActiveInhBtn('competitive'); syncInhibitors(); speedSeries = []; updateUI(); });
+  els.inhNonCompBtn.addEventListener('click', function () { state.inhibitorMode = 'noncompetitive'; setActiveInhBtn('noncompetitive'); syncInhibitors(); speedSeries = []; updateUI(); });
+  els.nonSpecToggle.addEventListener('change', function () { state.nonSpecific = this.checked; syncNonSpecific(); updateUI(); });
+
+  els.eSlider.addEventListener('input', function () { state.enzymes = Number(this.value); syncEnzymes(); syncInhibitors(); speedSeries = []; updateUI(); });
+  els.sSlider.addEventListener('input', function () { state.initialSubstrates = Number(this.value); resetReaction(); });
+  els.tSlider.addEventListener('input', function () {
+    state.temp = Number(this.value);
+    if (state.temp >= 55) {
+      for (var i = 0; i < enzymeEntities.length; i++) {
+        enzymeEntities[i].permanentlyDenatured = true;
+        if (!enzymeEntities[i].denatureReason) enzymeEntities[i].denatureReason = 'temp';
+      }
+    }
+    updateUI();
+  });
+  els.inhSlider.addEventListener('input', function () { state.inhibitorCount = Number(this.value); syncInhibitors(); speedSeries = []; updateUI(); });
+  els.phSlider.addEventListener('input', function () {
+    state.ph = Number(this.value);
+    if (Math.abs(state.ph - state.optPh) >= 4.2) {
+      for (var i = 0; i < enzymeEntities.length; i++) {
+        if (!enzymeEntities[i].permanentlyDenatured) {
+          enzymeEntities[i].permanentlyDenatured = true;
+          enzymeEntities[i].denatureReason = 'ph';
+        }
+      }
+    }
+    updateUI();
+  });
+  els.pauseBtn.addEventListener('click', function () {
+    state.paused = !state.paused;
+    if (state.paused) {
+      pauseStartedAt = performance.now();
+    } else if (pauseStartedAt) {
+      var pausedDur = performance.now() - pauseStartedAt;
+      for (var ri = 0; ri < reactionEvents.length; ri++) reactionEvents[ri] += pausedDur;
+      pauseStartedAt = 0;
+    }
+    this.textContent = state.paused ? '▶ متابعة' : '⏸ إيقاف مؤقت';
+  });
+  els.resetBtn.addEventListener('click', resetReaction);
+  function setChartMode(mode) {
+    state.chartMode = mode;
+    els.tabTime.classList.toggle('active', mode === 'time');
+    els.tabSpeed.classList.toggle('active', mode === 'speed');
+    els.tabTemp.classList.toggle('active', mode === 'temp');
+    els.tabPh.classList.toggle('active', mode === 'ph');
+    updatePinBtn();
+    updateUI();
+  }
+  els.tabTime.addEventListener('click', function () { setChartMode('time'); });
+  els.tabSpeed.addEventListener('click', function () { setChartMode('speed'); });
+  els.tabTemp.addEventListener('click', function () { setChartMode('temp'); });
+  els.tabPh.addEventListener('click', function () { setChartMode('ph'); });
+  var cfBtns = els.timeFocusBar.querySelectorAll('.cf-btn');
+  for (var cfi = 0; cfi < cfBtns.length; cfi++) {
+    cfBtns[cfi].addEventListener('click', function () {
+      state.timeCurveFocus = this.getAttribute('data-focus');
+      for (var k = 0; k < cfBtns.length; k++) cfBtns[k].classList.toggle('active', cfBtns[k] === this);
+      updateUI();
+    });
+  }
+
+  els.pinChartBtn.addEventListener('click', function () {
+    var m = state.chartMode;
+    if (pinnedRef[m]) {
+      pinnedRef[m] = null;
+    } else if (m === 'time') {
+      pinnedRef.time = { sData: timeSeries.sData.slice(), pData: timeSeries.pData.slice(), esData: timeSeries.esData.slice(), freeEData: timeSeries.freeEData.slice() };
+    } else {
+      var counts = getActiveCounts();
+      var activeE = Math.max(0, enzymeEntities.length - counts.denaturedCount);
+      var sRef = counts.totalRemainingS > 0 ? counts.totalRemainingS : state.initialSubstrates;
+      if (m === 'speed') {
+        pinnedRef.speed = {
+          label: 'مرجع Vi (T=' + state.temp + '°, pH=' + state.ph.toFixed(1) + ')',
+          data: speedSeries.slice()
+        };
+      } else {
+        var pts = m === 'temp' ? tPoints : phPoints;
+        pinnedRef[m] = {
+          label: 'مرجع (' + (m === 'temp' ? 'pH=' + state.ph.toFixed(1) : 'T=' + state.temp + '°') + ')',
+          data: pts.map(function (val) {
+            var tArg = m === 'temp' ? val : state.temp;
+            var pArg = m === 'ph' ? val : state.ph;
+            return { x: val, y: Number(computeKinetics(activeE, sRef, tArg, pArg, state.optPh, state.inhibitorMode, state.inhibitorCount).vi.toFixed(2)) };
+          })
+        };
+      }
+    }
+    updatePinBtn();
+    updateUI();
+  });
+
+  resetReaction();
+
+  var frameCounter = 0;
+  var lastFrameTime = performance.now();
+  var chartSampleAccum = 0;
+  var tmpMouth = new THREE.Vector3(), tmpBack = new THREE.Vector3();
+
+  function animate() {
+    requestAnimationFrame(animate);
+    var nowMs = performance.now();
+    var dt = Math.min(0.05, Math.max(0.004, (nowMs - lastFrameTime) / 1000));
+    lastFrameTime = nowMs;
+    var stepScale = dt * 60;
+
+    for (var b = 0; b < bubbles.length; b++) {
+      bubbles[b].mesh.position.y += bubbles[b].speed * stepScale;
+      if (bubbles[b].mesh.position.y > TANK_H / 2 - 0.3) bubbles[b].mesh.position.y = -TANK_H / 2 + 0.3;
+    }
+
+    if (!state.paused) {
+      var counts = getActiveCounts();
+      var activeEAnim = Math.max(0, enzymeEntities.length - counts.denaturedCount);
+      var kin = computeKinetics(activeEAnim, counts.totalRemainingS, state.temp, state.ph, state.optPh, state.inhibitorMode, state.inhibitorCount);
+      var phDiff = state.ph - state.optPh;
+      var phAbs = Math.abs(phDiff);
+      var phSeverity = phAbs > 0.5 ? Math.min(1, (phAbs - 0.5) / 3.7) : 0;
+      var goldColor = new THREE.Color(0xf59e0b);
+      var acidColor = new THREE.Color(0xef4444);
+      var baseColor = new THREE.Color(0x3b82f6);
+      var phResColor = goldColor.clone().lerp(phDiff < 0 ? acidColor : baseColor, phSeverity);
+      var thermalSpeed = Math.max(0.28, (state.temp + 10) / 47) * stepScale;
+      var actTotal = kin.act.total;
+
+      for (var i = 0; i < enzymeEntities.length; i++) {
+        var enz = enzymeEntities[i];
+        if (enz.permanentlyDenatured) {
+          enz.bodyMat.color.setHex(enz.denatureReason === 'ph' ? 0x6366f1 : 0x64748b);
+          enz.resMat.color.setHex(0xf43f5e);
+          enz.bondLines.visible = false;
+          enz.mesh.scale.set(1.14, 1.26, 0.88);
+          enz.resTop.position.set(0.38, 0.36, 0.14);
+          enz.resBot.position.set(0.38, -0.36, 0.14);
+          for (var ds = 0; ds < enz.dockedSubs.length; ds++) enz.dockedSubs[ds].dockedTo = null;
+          enz.dockedSubs = []; enz.busyTimer = 0;
+          if (enz.dockedInh) { enz.dockedInh.dockedTo = null; enz.dockedInh = null; enz.blockedTimer = 0; enz.allostericBlocked = false; }
+        } else if (enz.blockedTimer > 0) {
+          enz.bodyMat.color.setHex(enz.allostericBlocked ? 0xf97316 : 0xf43f5e);
+          enz.resMat.color.setHex(0xfda4af);
+          enz.bondLines.visible = false;
+          if (enz.allostericBlocked) {
+            enz.mesh.scale.set(0.95, 1.22, 1.0);
+            enz.resTop.position.set(0.35, 0.32, 0.1);
+            enz.resBot.position.set(0.35, -0.32, 0.1);
+          } else {
+            enz.mesh.scale.set(1, 1, 1);
+            enz.resTop.position.set(0.28, 0.22, 0.08);
+            enz.resBot.position.set(0.28, -0.22, 0.08);
+          }
+          enz.blockedTimer = Math.max(0, enz.blockedTimer - dt);
+          if (enz.dockedInh) {
+            var localOffset = enz.allostericBlocked ? new THREE.Vector3(-0.72, 0, 0) : new THREE.Vector3(0.32, 0, 0);
+            var inhTarget = localOffset.applyQuaternion(enz.mesh.quaternion).add(enz.mesh.position);
+            enz.dockedInh.mesh.position.lerp(inhTarget, 0.25);
+            enz.dockedInh.mesh.quaternion.copy(enz.mesh.quaternion);
+          }
+          if (enz.blockedTimer === 0 && enz.dockedInh) {
+            enz.dockedInh.dockedTo = null;
+            enz.dockedInh.vel.set(randRange(-0.05, 0.05), randRange(-0.05, 0.05), randRange(-0.05, 0.05));
+            enz.dockedInh = null;
+            enz.allostericBlocked = false;
+          }
+        } else if (enz.busyTimer > 0) {
+          enz.bodyMat.color.setHex(0xf59e0b);
+          enz.resMat.color.setHex(0xfef08a);
+          enz.bondLines.visible = true;
+          enz.bondLineMat.opacity = 0.55 + 0.45 * Math.sin(frameCounter * 0.35);
+          enz.mesh.scale.lerp(new THREE.Vector3(1.04, 0.86, 1.0), 0.25);
+          enz.resTop.position.set(0.26, 0.16, 0.06);
+          enz.resBot.position.set(0.26, -0.16, 0.06);
+          enz.busyTimer = Math.max(0, enz.busyTimer - dt);
+
+          for (var sIdx = 0; sIdx < enz.dockedSubs.length; sIdx++) {
+            var subObj = enz.dockedSubs[sIdx];
+            var offY = enz.dockedSubs.length === 2 ? (sIdx === 0 ? 0.13 : -0.13) : 0;
+            var worldPocket = new THREE.Vector3(0.28, offY, 0).applyQuaternion(enz.mesh.quaternion).add(enz.mesh.position);
+            subObj.mesh.position.lerp(worldPocket, 0.28);
+            subObj.mesh.quaternion.copy(enz.mesh.quaternion);
+          }
+
+          if (enz.busyTimer === 0 && enz.dockedSubs.length > 0) {
+            var outPos = enz.dockedSubs[0].mesh.position.clone();
+            for (var rIdx = 0; rIdx < enz.dockedSubs.length; rIdx++) {
+              var remSub = enz.dockedSubs[rIdx];
+              scene.remove(remSub.mesh);
+              var arrPos = substrateEntities.indexOf(remSub);
+              if (arrPos !== -1) substrateEntities.splice(arrPos, 1);
+            }
+            enz.dockedSubs = [];
+            recordReactionEvent();
+            if (state.reactionType === 'break') {
+              spawnCleavedProducts(outPos);
+              state.productsCount += 2;
+            } else {
+              spawnBuiltProduct(outPos);
+              state.productsCount += 1;
+            }
+          }
+        } else {
+          enz.bodyMat.color.setHex(0x38bdf8);
+          enz.resMat.color.copy(phResColor);
+          enz.bondLines.visible = false;
+          enz.mesh.scale.set(1 + 0.12 * phSeverity, 1 + 0.2 * phSeverity, 1 - 0.08 * phSeverity);
+          enz.resTop.position.set(0.28 + 0.06 * phSeverity, 0.22 + 0.14 * phSeverity, 0.08);
+          enz.resBot.position.set(0.28 + 0.06 * phSeverity, -0.22 - 0.14 * phSeverity, 0.08);
+        }
+        enz.mesh.position.addScaledVector(enz.vel, thermalSpeed);
+        enz.mesh.rotation.x += enz.rotVel.x * thermalSpeed;
+        enz.mesh.rotation.y += enz.rotVel.y * thermalSpeed;
+        bounceInCylinder(enz.mesh.position, enz.vel, 1.0);
+      }
+
+      // Move Free Substrates & Directional Binding ONLY at Active Site Mouth
+      for (var j = 0; j < substrateEntities.length; j++) {
+        var sub = substrateEntities[j];
+        if (sub.dockedTo) continue;
+        sub.mesh.position.addScaledVector(sub.vel, thermalSpeed);
+        sub.mesh.rotation.x += 0.02 * thermalSpeed;
+        sub.mesh.rotation.z += 0.015 * thermalSpeed;
+        bounceInCylinder(sub.mesh.position, sub.vel, 0.45);
+
+        if (actTotal > 0.05) {
+          for (var k = 0; k < enzymeEntities.length; k++) {
+            var eCand = enzymeEntities[k];
+            if (eCand.permanentlyDenatured || kin.act.phDenatured) continue;
+
+            // Back of enzyme: bounce off if hitting back side
+            tmpBack.set(-0.32, 0, 0).applyQuaternion(eCand.mesh.quaternion).add(eCand.mesh.position);
+            var distBack = sub.mesh.position.distanceTo(tmpBack);
+            if (distBack < 0.72 && distBack > 0.001) {
+              var bNorm = sub.mesh.position.clone().sub(tmpBack).divideScalar(distBack);
+              var bDot = sub.vel.dot(bNorm);
+              if (bDot < 0) sub.vel.addScaledVector(bNorm, -2 * bDot);
+              sub.mesh.position.copy(tmpBack).addScaledVector(bNorm, 0.74);
+              continue;
+            }
+
+            if (eCand.busyTimer > 0 || eCand.blockedTimer > 0) continue;
+
+            // Front active-site mouth: steer nearby substrates smoothly & bind at pocket
+            tmpMouth.set(0.42, 0, 0).applyQuaternion(eCand.mesh.quaternion).add(eCand.mesh.position);
+            var distMouth = sub.mesh.position.distanceTo(tmpMouth);
+            if (distMouth < 2.8 && distMouth >= 0.86) {
+              var pullDir = tmpMouth.clone().sub(sub.mesh.position).normalize();
+              sub.vel.lerp(pullDir.multiplyScalar(0.085), 0.14 * stepScale);
+            }
+            if (distMouth < 0.86) {
+              if (state.reactionType === 'break') {
+                sub.dockedTo = eCand;
+                eCand.dockedSubs = [sub];
+                eCand.busyTimer = 1.00 / Math.max(0.2, actTotal);
+                break;
+              } else {
+                var partner = null;
+                for (var j2 = 0; j2 < substrateEntities.length; j2++) {
+                  if (j2 !== j && !substrateEntities[j2].dockedTo &&
+                      substrateEntities[j2].subType !== sub.subType &&
+                      substrateEntities[j2].mesh.position.distanceTo(tmpMouth) < 1.15) {
+                    partner = substrateEntities[j2];
+                    break;
+                  }
+                }
+                if (partner) {
+                  sub.dockedTo = eCand;
+                  partner.dockedTo = eCand;
+                  eCand.dockedSubs = [sub, partner];
+                  eCand.busyTimer = 1.05 / Math.max(0.2, actTotal);
+                  break;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // Non-specific substrates bounce off all enzymes without binding
+      for (var ns = 0; ns < nonSpecEntities.length; ns++) {
+        var nso = nonSpecEntities[ns];
+        nso.mesh.position.addScaledVector(nso.vel, thermalSpeed);
+        nso.mesh.rotation.x += 0.03 * thermalSpeed;
+        nso.mesh.rotation.y += 0.025 * thermalSpeed;
+        bounceInCylinder(nso.mesh.position, nso.vel, 0.45);
+        for (var ke = 0; ke < enzymeEntities.length; ke++) {
+          var ePos = enzymeEntities[ke].mesh.position;
+          var distNs = nso.mesh.position.distanceTo(ePos);
+          if (distNs < 0.95 && distNs > 0.001) {
+            var nsNorm = nso.mesh.position.clone().sub(ePos).divideScalar(distNs);
+            var nsDot = nso.vel.dot(nsNorm);
+            if (nsDot < 0) nso.vel.addScaledVector(nsNorm, -2 * nsDot);
+            nso.mesh.position.copy(ePos).addScaledVector(nsNorm, 0.97);
+            break;
+          }
+        }
+      }
+
+      // Inhibitors: competitive binds to front mouth, non-competitive binds to back allosteric site
+      for (var n = 0; n < inhibitorEntities.length; n++) {
+        var inh = inhibitorEntities[n];
+        if (inh.dockedTo) continue;
+        inh.mesh.position.addScaledVector(inh.vel, thermalSpeed);
+        inh.mesh.rotation.y += 0.03 * thermalSpeed;
+        bounceInCylinder(inh.mesh.position, inh.vel, 0.45);
+        if (actTotal > 0.05) {
+          for (var q = 0; q < enzymeEntities.length; q++) {
+            var eq = enzymeEntities[q];
+            if (eq.permanentlyDenatured || kin.act.phDenatured || eq.blockedTimer > 0) continue;
+            if (inh.mode === 'competitive' && eq.busyTimer > 0) continue;
+            var targetVec = inh.mode === 'noncompetitive'
+              ? tmpBack.set(-0.62, 0, 0).applyQuaternion(eq.mesh.quaternion).add(eq.mesh.position)
+              : tmpMouth.set(0.42, 0, 0).applyQuaternion(eq.mesh.quaternion).add(eq.mesh.position);
+            if (inh.mesh.position.distanceTo(targetVec) < 0.95) {
+              if (inh.mode === 'noncompetitive' && eq.busyTimer > 0) {
+                for (var ds3 = 0; ds3 < eq.dockedSubs.length; ds3++) {
+                  eq.dockedSubs[ds3].dockedTo = null;
+                  eq.dockedSubs[ds3].vel.set(randRange(-0.05, 0.05), randRange(-0.05, 0.05), randRange(-0.05, 0.05));
+                }
+                eq.dockedSubs = [];
+                eq.busyTimer = 0;
+              }
+              inh.dockedTo = eq;
+              eq.dockedInh = inh;
+              eq.allostericBlocked = (inh.mode === 'noncompetitive');
+              eq.blockedTimer = 0.85;
+              break;
+            }
+          }
+        }
+      }
+
+      for (var p = 0; p < productEntities.length; p++) {
+        var prod = productEntities[p];
+        prod.mesh.position.addScaledVector(prod.vel, thermalSpeed * 0.85);
+        bounceInCylinder(prod.mesh.position, prod.vel, 0.35);
+      }
+
+      frameCounter++;
+      chartSampleAccum += dt;
+      if (chartSampleAccum >= 0.20) {
+        chartSampleAccum -= 0.20;
+        state.elapsedSec += 0.20;
+        var tX = Number(state.elapsedSec.toFixed(2));
+        timeSeries.sData.push({ x: tX, y: counts.freeS });
+        timeSeries.pData.push({ x: tX, y: state.productsCount });
+        timeSeries.esData.push({ x: tX, y: counts.activeES });
+        timeSeries.freeEData.push({ x: tX, y: counts.freeE });
+        var activeE2 = Math.max(0, enzymeEntities.length - counts.denaturedCount);
+        var maxS = Math.max(4, state.initialSubstrates);
+        var progressRatio = Math.min(1, state.elapsedSec / 6.0);
+        var targetX = Math.round(maxS * progressRatio);
+        if (speedSeries.length === 0) speedSeries.push({ x: 0, y: 0 });
+        var lastX = speedSeries[speedSeries.length - 1].x;
+        var stepX = Math.max(2, Math.round(maxS / 24));
+        while (lastX + stepX <= targetX) {
+          lastX += stepX;
+          var yVal = computeKinetics(activeE2, lastX, state.temp, state.ph, state.optPh, state.inhibitorMode, state.inhibitorCount).vi;
+          speedSeries.push({ x: lastX, y: Number(yVal.toFixed(2)) });
+        }
+        if (progressRatio >= 1 && lastX < maxS) {
+          var endY = computeKinetics(activeE2, maxS, state.temp, state.ph, state.optPh, state.inhibitorMode, state.inhibitorCount).vi;
+          speedSeries.push({ x: maxS, y: Number(endY.toFixed(2)) });
+        }
+        if (timeSeries.sData.length > 800) {
+          timeSeries.sData.shift(); timeSeries.pData.shift(); timeSeries.esData.shift(); timeSeries.freeEData.shift();
+        }
+        updateUI();
+      }
+    }
+    if (focusedEnzyme) {
+      camTarget.lerp(focusedEnzyme.mesh.position, 0.18);
+      updateCamera();
+    }
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', function () {
+    var w = els.tankWrap.clientWidth, h = els.tankWrap.clientHeight;
+    if (!w || !h) return;
+    camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
+  });
+})();
+</script>
+</body>
+</html>
