@@ -382,6 +382,20 @@ html.light-theme .theme-pill-btn .theme-ico-wrap { background: rgba(245, 158, 11
   window.addEventListener('storage', function (e) { if ((e.key === KEY || e.key === null) && window.syncLabTheme) window.syncLabTheme(); });
 })();
 </script>
+<style id="lab-polish">
+body,body.light-theme{background:radial-gradient(800px 420px at 85% -5%,#38bdf82b,transparent 65%),radial-gradient(700px 500px at 0 100%,#2563eb22,transparent 65%),url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2756%27%20height%3D%2797%27%3E%3Cpath%20d%3D%27M28%200v16L0%2032v33l28%2016v16M28%2081l28-16V32L28%2016%27%20fill%3D%27none%27%20stroke%3D%27%2338bdf8%27%20stroke-opacity%3D%27.09%27/%3E%3C/svg%3E"),var(--bg) !important;background-attachment:fixed !important}
+.topbar,.top-nav{border-radius:18px;box-shadow:0 8px 24px #02061726}
+.card,.chart-card,.scope-card{border-radius:20px !important;box-shadow:0 14px 34px #02061733,inset 0 1px 0 #ffffff0d}
+.tank-wrap{border-radius:20px;box-shadow:inset 0 0 0 1px #38bdf855}
+.kpi{border-radius:14px !important;border-top:3px solid #38bdf8 !important}
+.btn,.nav-link-btn,.theme-pill-btn,.speed-btn,.tab-btn,.cf-btn,.ctrl-tab,.mini-btn,.cam-btn,.series-chip,.open-lab-btn{border-radius:999px !important;transition:transform .15s,filter .15s,box-shadow .15s}
+.btn:hover,.nav-link-btn:hover,.theme-pill-btn:hover,.tab-btn:hover,.cf-btn:hover,.ctrl-tab:hover,.mini-btn:hover,.cam-btn:hover,.open-lab-btn:hover{filter:brightness(1.12);box-shadow:0 4px 14px #38bdf840}
+.btn:active,.cam-btn:active,.mini-btn:active,.open-lab-btn:active{transform:scale(.95)}
+.btn-primary,.open-lab-btn{background:linear-gradient(135deg,#0284c7,#1d4ed8) !important;border-color:transparent !important;color:#fff !important}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}
+input[type=range]{accent-color:#0ea5e9}
+::selection{background:#38bdf855}
+</style>
 </head>
 <body>
 <div class="page-fade-overlay" id="pageFadeOverlay" aria-hidden="true"></div>

@@ -3102,6 +3102,12 @@ html.theme-switching, html.theme-switching * { transition: none !important; }
 
 <script src="analytics.js"></script>
 
+<style>
+.site-footer .footer-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;width:100%;max-width:640px;margin:16px auto}
+.site-footer .footer-links a{border:1px solid #38bdf844;border-radius:12px;padding:8px;text-align:center;text-decoration:none;margin:0}
+.site-footer .footer-links a:hover{background:#38bdf822}
+.site-footer .ai-note{font-size:.85rem;opacity:.75;border-top:1px solid #38bdf833;padding-top:10px}
+</style>
 </head>
 <body>
 <script>if(window.bioTheme&&bioTheme.get()==='light')document.body.classList.add('light-theme');</script>
@@ -3159,8 +3165,6 @@ html.theme-switching, html.theme-switching * { transition: none !important; }
             <a href="#units">الوحدات</a>
             <a href="#review">المراجعة</a>
             <a href="labs-home.html">المختبرات 3D</a>
-            <a href="#countdown">العد التنازلي</a>
-            <a href="#info">معلومات</a>
         </nav>
 
         <!-- زر الوضع الليلي/النهاري -->
@@ -3250,44 +3254,7 @@ html.theme-switching, html.theme-switching * { transition: none !important; }
         </section>
 
         <!-- مساحة إعلان 1 من 3 (علوية - بانر أصلي متكيف) -->
-        <div class="ad-banner" style="display:block;">
-            <div id="bio-responsive-ad" style="width:100%;text-align:center;"></div>
-        <script>
-        (function () {
-            var el = document.getElementById('bio-responsive-ad');
-            if (!el) return;
-            var isMobile = window.matchMedia && window.matchMedia('(max-width: 799px)').matches;
-            el.style.display = 'flex';
-            el.style.justifyContent = 'center';
-            el.style.alignItems = 'center';
-            el.style.overflow = 'hidden';
-            var s = document.createElement('script');
-            s.setAttribute('data-cfasync', 'false');
-            if (isMobile) {
-                el.style.minHeight = '50px';
-                window.atOptions = {
-                    'key': '807cb7ee0eaa3f3736301bfbb4202527',
-                    'format': 'iframe',
-                    'height': 50,
-                    'width': 320,
-                    'params': {}
-                };
-                s.src = 'https://bauval.org/22/807cb7ee0eaa3f3736301bfbb4202527';
-            } else {
-                el.style.minHeight = '90px';
-                window.atOptions = {
-                    'key': '070b895949b59a91fc991eaa5cf71d16',
-                    'format': 'iframe',
-                    'height': 90,
-                    'width': 728,
-                    'params': {}
-                };
-                s.src = 'https://bauval.org/22/070b895949b59a91fc991eaa5cf71d16';
-            }
-            el.appendChild(s);
-        })();
-        </script>
-        </div>
+        
 
 <!--
 ####################################################################
@@ -3554,14 +3521,6 @@ html.theme-switching, html.theme-switching * { transition: none !important; }
 ####################################################################
 -->
 
-<div class="section-head" id="info">
-    <span class="section-icon" aria-hidden="true"><i class="fa-solid fa-circle-info"></i></span>
-    <div>
-        <h2>معلومات ومساعدة</h2>
-        <p>التواصل والإبلاغ عن خلل، وسياسة الاستخدام والتنبيهات</p>
-    </div>
-</div>
-
 <footer class="site-footer">
 
     <div class="footer-brand">
@@ -3571,28 +3530,15 @@ html.theme-switching, html.theme-switching * { transition: none !important; }
         </a>
         <p>منصة تعليمية متخصصة في مادة علوم الطبيعة والحياة لطلاب البكالوريا.</p>
         <nav class="footer-links" aria-label="روابط سريعة">
-            <a href="#units">الوحدات</a>
-            <a href="prior-knowledge.html">المكتسبات القبلية</a>
-            <a href="methodology.html">منهجية الإجابة</a>
-            <a href="bac.html">البكالوريا</a>
-            <a href="bac2.html">بكالوريا تجريبية</a>
-            <a href="#countdown">العد التنازلي</a>
+            <a href="about.html">من نحن</a>
+            <a href="contact.html">اتصل بنا</a>
+            <a href="privacy.html">سياسة الخصوصية</a>
         </nav>
         <button type="button" id="clear-memory" class="mini-btn">مسح بياناتي المحفوظة</button>
     </div>
 
     <!-- أزرار التواصل والمواقع الشقيقة -->
     <div class="contact-links-container">
-        <!-- 1. زر التواصل عبر فيسبوك (الأول) -->
-        <a href="https://web.facebook.com/profile.php?id=61577447349356" target="_blank" rel="noopener noreferrer" class="action-btn fb-btn">
-            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-            </svg>
-            <div class="btn-text">
-                <span class="brand-name">فيسبوك</span>
-                <span class="btn-subtext">تواصل معنا أو أبلغ عن أي خلل</span>
-            </div>
-        </a>
 
         <!-- 2. زر موقع BacOrbit (الثاني) -->
         <a href="https://bacorbit.github.io/BacOrbit/" target="_blank" rel="noopener noreferrer" class="action-btn bacorbit-btn">
@@ -3607,27 +3553,7 @@ html.theme-switching, html.theme-switching * { transition: none !important; }
     </div>
 
     <!-- النصوص القانونية: كل فقرة = أيقونة + نص -->
-    <div class="legal-box">
-        <div class="legal-item">
-            <i class="legal-icon highlight-green fa-solid fa-lock" aria-hidden="true"></i>
-            <p><strong class="highlight-green">سياسة الخصوصية والاستخدام:</strong> موقع <span class="site-name">bio-bac-dz</span> مخصص للتصفح والمطالعة العلمية فقط، ولا نطلب أو نجمع أي بيانات شخصية بأنفسنا من الزوار. جميع المحتويات مجانية تماماً ويُمنع إعادة بيعها أو استغلالها تجارياً.</p>
-        </div>
-
-        <div class="legal-item">
-            <i class="legal-icon highlight-red fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
-            <p><strong class="highlight-red">تنبيه هام (المصادر الرسمية):</strong> المحتوى والمخططات المقدمة في هذا الموقع مخصصة للمراجع والتأهيل الذاتي فقط، <strong>ولا تعوض بأي حال من الأحوال الكتاب المدرسي والمناهج أو التوجيهات الرسمية</strong> الصادرة عن وزارة التربية الوطنية.</p>
-        </div>
-
-        <div class="legal-item">
-            <i class="legal-icon highlight-orange fa-solid fa-palette" aria-hidden="true"></i>
-            <p><strong class="highlight-orange">إخلاء مسؤولية الصور والوسائط:</strong> تم دعم بعض المواضيع برسومات ومخططات معدلة رقمياً أو توليدها بواسطة الذكاء الاصطناعي (AI) لأغراض توضيحية وبصرية فقط دون المساس بالمحتوى العلمي، ولا نهدف بها للتعدي على أي حقوق ملكية فكرية.</p>
-        </div>
-
-        <div class="legal-item">
-            <i class="legal-icon highlight-blue fa-solid fa-bullhorn" aria-hidden="true"></i>
-            <p><strong class="highlight-blue">الإبلاغ عن المحتوى:</strong> في حال وجود خطأ علمي، أو رابط لا يعمل، أو اعتراض على حقوق أي صورة، يرجى مراسلتنا فوراً عبر فيسبوك لتعديل المحتوى أو إزالته.</p>
-        </div>
-    </div>
+    
 
     <!-- حقوق النشر -->
     <p class="copyright-text">© 2026 جميع الحقوق محفوظة - bio-bac-dz</p>
