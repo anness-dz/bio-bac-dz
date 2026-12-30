@@ -2135,6 +2135,7 @@ window.bioAdGate = (function () {
     }
     function today() { return new Date().toISOString().slice(0, 10); }
     function needed() {
+        return false; /* الإعلانات محذوفة */
         if (!CONFIG.enabled) return false;
         if (/[?&]adgate=1\b/.test(location.search)) return true;
         var d = read(), now = Date.now();
@@ -2208,6 +2209,19 @@ window.bioAdGate = (function () {
 })();
 </script>
     <script src="analytics.js"></script>
+<style>
+@media(max-width:600px){
+  .subject-viewer .viewer-canvas-area.native-scroll{touch-action:pan-y !important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .topbar{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;background:var(--card) !important}
+  html{scroll-behavior:auto}
+}
+</style>
+<style>
+.topbar .btn{border-radius:999px !important;min-width:42px;min-height:42px}
+.topbar .btn-pair{background:#0369a1 !important;box-shadow:none !important}
+.topbar .btn:hover{border-color:#38bdf8 !important}
+.topbar .btn.primary{background:#0369a1 !important;border-color:#0369a1 !important;color:#fff !important}
+</style>
 </head>
 
 <body>
@@ -6532,7 +6546,17 @@ function openViewer(
   }
 
 
+  function syncNativeScroll(){
+    area.classList.toggle("native-scroll", zoom<=1 && !drawingMode);
+  }
+  document.addEventListener("click",syncNativeScroll);
+  setTimeout(syncNativeScroll,0);
+  area.addEventListener("touchmove",function(e){
+    if(e.touches.length>1) e.preventDefault();
+  },{passive:false});
+
   function applyPanTransform(){
+    syncNativeScroll();
 
     pagesStack.style.transform=
       "translateX("+panX+"px) scale("+zoom+")";
@@ -6896,7 +6920,7 @@ function openViewer(
 
       }else if(e.pointerType==="touch"){
 
-        e.preventDefault();
+        if(!area.classList.contains("native-scroll")) e.preventDefault();
         stopTouchInertia();
 
         touchVelocityX=0;
@@ -6905,7 +6929,7 @@ function openViewer(
         touchLastY=e.clientY;
         touchLastTime=performance.now();
 
-        try{
+        if(!area.classList.contains("native-scroll")) try{
           area.setPointerCapture(e.pointerId);
         }catch(err){}
 
@@ -6932,7 +6956,7 @@ function openViewer(
 
       }else{
 
-        resetPanRef();
+        if(e.pointerType==="touch" && area.classList.contains("native-scroll")) panRef=null; else resetPanRef();
 
       }
 
@@ -8612,27 +8636,5 @@ paintTimer();
 </script>
 
 
-<script>
-/* قالب ربط شبكة الإعلانات بنافذة الإعلان (أدخل مفاتيح شبكتك هنا عند التفعيل) */
-window.bioAdGateRender = function (slotEl) {
-  var AD_KEY = "faf8878e96f691a82575724d3e9adf83";
-  var AD_SRC = "https://bauval.org/22/faf8878e96f691a82575724d3e9adf83";
-  if (!slotEl || !AD_KEY || !AD_SRC) return false;
-  slotEl.innerHTML = "";
-  window.atOptions = {
-    'key': AD_KEY,
-    'format': 'iframe',
-    'height': 250,
-    'width': 300,
-    'params': {}
-  };
-  var s = document.createElement("script");
-  s.type = "text/javascript";
-  s.setAttribute("data-cfasync", "false");
-  s.src = AD_SRC;
-  slotEl.appendChild(s);
-  return true;
-};
-</script>
 </body>
 </html>
